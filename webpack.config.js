@@ -320,8 +320,10 @@ module.exports = {
     }),
     new webpack.DefinePlugin({
       __DEV__: JSON.stringify(process.env.NODE_ENV === 'development'),
+      // 빌드 머신 env 를 통째로 넣지 않는다 — CI 에서 ACTIONS_ID_TOKEN_REQUEST_TOKEN(AWS OIDC 요청 토큰) 등
+      // 러너 env 전부가 공개 bundle.js 에 박혀 있었다 (2026-11 침해 대응). 앱이 읽는 값은 ENVFILE 에 있다.
       'process.env': JSON.stringify({
-        ...process.env,
+        NODE_ENV: process.env.NODE_ENV,
         ...envConfig,
       }),
     }),

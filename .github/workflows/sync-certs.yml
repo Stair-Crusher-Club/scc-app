@@ -36,6 +36,11 @@ jobs:
             ${{ secrets.SCC_BUILD_CERTIFICATES_SSH_KEY }}
             ${{ secrets.SCC_FRONTEND_BUILD_CONFIGURATIONS_SSH_KEY }}
 
+      - name: Inject build secrets
+        env:
+          APPSTORE_CONNECT_API_KEY_P8: ${{ secrets.APPSTORE_CONNECT_API_KEY_P8 }}
+        run: bash scripts/inject-build-secrets.sh appstore
+
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:

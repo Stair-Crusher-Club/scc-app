@@ -103,6 +103,11 @@ jobs:
       - name: Install JavaScript dependencies
         run: yarn install --immutable
 
+      - name: Inject build secrets
+        env:
+          FIREBASE_CLI_TOKEN: ${{ secrets.FIREBASE_CLI_TOKEN }}
+        run: bash scripts/inject-build-secrets.sh firebase
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -147,6 +152,9 @@ jobs:
           bundle exec fastlane android prepare_release version:$VERSION
 
       - name: Run Android release candidate
+        env:
+          MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          MYAPP_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
         run: |
           cd android
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -222,6 +230,12 @@ jobs:
 
       - name: Install JavaScript dependencies
         run: yarn install --immutable
+
+      - name: Inject build secrets
+        env:
+          FIREBASE_CLI_TOKEN: ${{ secrets.FIREBASE_CLI_TOKEN }}
+          APPSTORE_CONNECT_API_KEY_P8: ${{ secrets.APPSTORE_CONNECT_API_KEY_P8 }}
+        run: bash scripts/inject-build-secrets.sh firebase appstore
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1

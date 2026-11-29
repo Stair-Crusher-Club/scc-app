@@ -152,9 +152,10 @@ android {
         }
         release {
             storeFile file(project.env.get("MYAPP_UPLOAD_STORE_FILE"))
-            storePassword project.env.get("MYAPP_UPLOAD_STORE_PASSWORD")
+            // 비번은 env(CI secret) 우선 — .env 에 두면 react-native-config 가 APK·웹 번들에 싣는다 (2026-11 침해 대응)
+            storePassword System.getenv("MYAPP_UPLOAD_STORE_PASSWORD") ?: project.env.get("MYAPP_UPLOAD_STORE_PASSWORD")
             keyAlias project.env.get("MYAPP_UPLOAD_KEY_ALIAS")
-            keyPassword project.env.get("MYAPP_UPLOAD_KEY_PASSWORD")
+            keyPassword System.getenv("MYAPP_UPLOAD_KEY_PASSWORD") ?: project.env.get("MYAPP_UPLOAD_KEY_PASSWORD")
         }
     }
 
