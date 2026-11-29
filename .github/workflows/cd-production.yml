@@ -15,6 +15,9 @@ on:
         required: false
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -38,6 +41,12 @@ jobs:
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+
+      - name: Inject OTA secrets
+        env:
+          HOT_UPDATER_S3_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_S3_ACCESS_KEY_ID }}
+          HOT_UPDATER_S3_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_S3_SECRET_ACCESS_KEY }}
+        run: bash scripts/inject-build-secrets.sh ota
 
       - name: Set iOS version
         id: set_ios_version
