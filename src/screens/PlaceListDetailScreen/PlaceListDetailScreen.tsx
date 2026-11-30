@@ -344,7 +344,15 @@ const PlaceListDetailScreen = ({
         if (coverImageUrl) {
           return (
             <CoverHeaderSection>
-              <SccRemoteImage imageUrl={coverImageUrl} priority="high" />
+              {/* contain: Android Glide 는 into(ImageView) 시점의 뷰 크기로 centerCrop 을 구워 넣는다.
+                  원본 크기를 알기 전 래퍼가 임시 높이(실측 2214dp)로 깔린 채 로드되면 cover 는
+                  좌우가 잘린 비트맵을 그대로 확대해 쓴다. 자동 높이라 최종 비율은 원본과 같으므로
+                  contain 이어도 여백 없이 폭에 맞는다. */}
+              <SccRemoteImage
+                imageUrl={coverImageUrl}
+                priority="high"
+                resizeMode="contain"
+              />
               {challengeId ? (
                 <ConquerorsFoldingBox challengeId={challengeId} />
               ) : null}
