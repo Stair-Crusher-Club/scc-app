@@ -34,46 +34,39 @@ export default function ConquestPlaceListCard({
           <SccRemoteImage
             imageUrl={placeList.thumbnailUrl}
             fixedHeight={IMAGE_HEIGHT}
-            style={{width: '100%', borderRadius: 12}}
+            style={{width: '100%', borderRadius: 14}}
           />
         ) : (
           <ImagePlaceholder />
         )}
-        <TextBlock>
-          <Title numberOfLines={2}>{placeList.name}</Title>
-          <Subtitle numberOfLines={2}>{subtitle}</Subtitle>
-        </TextBlock>
+        <Title numberOfLines={2}>{placeList.name}</Title>
+        <Subtitle numberOfLines={2}>{subtitle}</Subtitle>
       </Container>
     </SccPressable>
   );
 }
 
+// Figma 283:6322 카드: 썸네일 → 제목 → 부제, 세로 gap 10.
 const Container = styled.View`
-  gap: 12px;
+  gap: 10px;
 `;
 
 const ImagePlaceholder = styled.View`
   height: ${IMAGE_HEIGHT}px;
-  border-radius: 12px;
-  background-color: ${color.gray15v2};
-`;
-
-const TextBlock = styled.View`
-  gap: 4px;
+  border-radius: 14px;
+  background-color: ${color.conquestThumbnailBg};
 `;
 
 const Title = styled.Text`
   font-size: 17px;
   font-family: ${font.pretendardSemibold};
-  line-height: 24px;
-  letter-spacing: -0.34px;
-  color: ${color.gray90v2};
+  line-height: 20.3px;
+  color: ${color.gray80v2};
 `;
 
 const Subtitle = styled.Text`
   font-size: 13px;
   font-family: ${font.pretendardRegular};
-  line-height: 18px;
-  letter-spacing: -0.26px;
+  line-height: 15.5px;
   color: ${color.gray50v2};
 `;

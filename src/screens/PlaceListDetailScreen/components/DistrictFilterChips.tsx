@@ -13,13 +13,14 @@ import {toDistrictChipLabel} from '../districtFilter';
 const COLUMNS = 4;
 const HORIZONTAL_PADDING = 20;
 const CHIP_GAP = 8;
+const CHIP_HEIGHT = 34;
 const CHIP_WIDTH =
   (Dimensions.get('window').width -
     HORIZONTAL_PADDING * 2 -
     CHIP_GAP * (COLUMNS - 1)) /
   COLUMNS;
 
-// Figma 288:6887(펼침) / 322:8446(접힘) — 지도뷰 자치구 칩. selected=null 은 `전체`.
+// Figma 288:7105(펼침) / 322:8476(접힘) — 지도뷰 자치구 칩. selected=null 은 `전체`.
 export default function DistrictFilterChips({
   districts,
   selected,
@@ -37,106 +38,90 @@ export default function DistrictFilterChips({
 
   return (
     <Container onLayout={onLayout}>
-      <ChipGrid>
-        {visibleOptions.map(district => {
-          const isSelected = district === selected;
-          return (
-            <SccPressable
-              key={district ?? 'all'}
-              elementName="place_list_detail_district_chip"
-              logParams={{district: district ?? 'all'}}
-              accessibilityRole="button"
-              accessibilityState={{selected: isSelected}}
-              onPress={() => onSelect(district)}>
-              <Chip $isSelected={isSelected}>
-                <ChipText $isSelected={isSelected}>
-                  {district ? toDistrictChipLabel(district) : '전체'}
-                </ChipText>
-              </Chip>
-            </SccPressable>
-          );
-        })}
-        {isExpanded ? null : (
-          <ToggleButton onPress={() => setIsExpanded(true)} label="펼치기" />
-        )}
-      </ChipGrid>
-      {isExpanded ? (
-        <ToggleButton onPress={() => setIsExpanded(false)} label="접기" />
-      ) : null}
+      {visibleOptions.map(district => {
+        const isSelected = district === selected;
+        return (
+          <SccPressable
+            key={district ?? 'all'}
+            elementName="place_list_detail_district_chip"
+            logParams={{district: district ?? 'all'}}
+            accessibilityRole="button"
+            accessibilityState={{selected: isSelected}}
+            onPress={() => onSelect(district)}>
+            <Chip $isSelected={isSelected}>
+              <ChipText $isSelected={isSelected}>
+                {district ? toDistrictChipLabel(district) : '전체'}
+              </ChipText>
+            </Chip>
+          </SccPressable>
+        );
+      })}
+      {/* 접기/펼치기는 별도 행이 아니라 그리드의 다음 칸이다 (Figma 288:7105 / 322:8476). */}
+      <SccPressable
+        elementName="place_list_detail_district_fold_toggle"
+        logParams={{action: isExpanded ? 'collapse' : 'expand'}}
+        accessibilityRole="button"
+        accessibilityState={{expanded: isExpanded}}
+        onPress={() => setIsExpanded(prev => !prev)}>
+        <ToggleCell>
+          <ToggleText>{isExpanded ? '접기' : '펼치기'}</ToggleText>
+          {isExpanded ? (
+            <AngleBracketUpIcon
+              width={12}
+              height={12}
+              color={color.conquestMuted}
+            />
+          ) : (
+            <AngleBracketDownIcon
+              width={12}
+              height={12}
+              color={color.conquestMuted}
+            />
+          )}
+        </ToggleCell>
+      </SccPressable>
     </Container>
   );
 }
 
-function ToggleButton({
-  label,
-  onPress,
-}: {
-  label: '접기' | '펼치기';
-  onPress: () => void;
-}) {
-  return (
-    <SccPressable
-      elementName="place_list_detail_district_fold_toggle"
-      logParams={{action: label}}
-      accessibilityRole="button"
-      hitSlop={8}
-      onPress={onPress}>
-      <ToggleRow>
-        <ToggleText>{label}</ToggleText>
-        {label === '접기' ? (
-          <AngleBracketUpIcon width={12} height={12} color={color.gray50v2} />
-        ) : (
-          <AngleBracketDownIcon width={12} height={12} color={color.gray50v2} />
-        )}
-      </ToggleRow>
-    </SccPressable>
-  );
-}
-
 const Container = styled.View`
-  padding: 12px ${HORIZONTAL_PADDING}px;
-  gap: 12px;
-  background-color: ${color.gray10v2};
-`;
-
-const ChipGrid = styled.View`
   flex-direction: row;
   flex-wrap: wrap;
-  align-items: center;
   gap: ${CHIP_GAP}px;
+  padding: 12px ${HORIZONTAL_PADDING}px;
+  background-color: ${color.gray15v2};
 `;
 
 const Chip = styled.View<{$isSelected: boolean}>`
   width: ${CHIP_WIDTH}px;
-  height: 36px;
+  height: ${CHIP_HEIGHT}px;
   border-radius: 8px;
   align-items: center;
   justify-content: center;
-  border-width: 1px;
-  border-color: ${({$isSelected}) =>
-    $isSelected ? color.brand40 : color.gray20v2};
   background-color: ${({$isSelected}) =>
     $isSelected ? color.brand40 : color.white};
 `;
 
 const ChipText = styled.Text<{$isSelected: boolean}>`
-  font-size: 14px;
+  font-size: 13px;
   font-family: ${({$isSelected}) =>
-    $isSelected ? font.pretendardSemibold : font.pretendardRegular};
-  letter-spacing: -0.28px;
-  color: ${({$isSelected}) => ($isSelected ? color.white : color.gray70v2)};
+    $isSelected ? font.pretendardSemibold : font.pretendardMedium};
+  line-height: 15.5px;
+  color: ${({$isSelected}) => ($isSelected ? color.white : color.gray80v2)};
 `;
 
-const ToggleRow = styled.View`
+const ToggleCell = styled.View`
+  width: ${CHIP_WIDTH}px;
+  height: ${CHIP_HEIGHT}px;
   flex-direction: row;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  padding-horizontal: 8px;
 `;
 
 const ToggleText = styled.Text`
   font-size: 13px;
-  font-family: ${font.pretendardRegular};
-  line-height: 18px;
-  color: ${color.gray50v2};
+  font-family: ${font.pretendardSemibold};
+  line-height: 15.5px;
+  color: ${color.conquestMuted};
 `;

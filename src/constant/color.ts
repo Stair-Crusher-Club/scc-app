@@ -102,6 +102,15 @@ export const color = {
   gray46: '#9A9B9F',
   gray55: '#6A6A73',
   gray85: '#1E1E1E',
+
+  // challenge-conquest-complete (Figma 281:5706, _workspace/figma-precision.md)
+  conquestSkyBg: '#EBF5FE',
+  conquestThumbnailBg: '#E3F0FF',
+  conquestYellow: '#FFDB4D',
+  conquestTitle: '#121214',
+  conquestBody: '#33363D',
+  conquestMuted: '#6B707A',
+  conquestSheetHandle: '#D9DBE0',
 } as const;
 
 export type Color = keyof typeof color;

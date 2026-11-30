@@ -284,11 +284,11 @@ const ChallengeCardCountGoal = styled.Text`
   letter-spacing: -0.3px;
 `;
 
-// Figma 281:5910: 진행 바 자리의 전폭 [확인하기] 버튼.
+// Figma 281:5945: 진행 바 자리의 전폭 [확인하기] 버튼. 카드 세로 gap 12 = ChallengeCard gap 4 + margin 8.
 const ConfirmButton = styled.View`
-  height: 48px;
-  margin-top: 12px;
-  border-radius: 8px;
+  height: 40px;
+  margin-top: 8px;
+  border-radius: 10px;
   background-color: ${color.brand40};
   align-items: center;
   justify-content: center;
@@ -296,10 +296,9 @@ const ConfirmButton = styled.View`
 
 const ConfirmButtonText = styled.Text`
   color: ${color.white};
-  font-size: 16px;
+  font-size: 15px;
   font-family: ${font.pretendardSemibold};
-  line-height: 24px;
-  letter-spacing: -0.32px;
+  line-height: 17.9px;
 `;
 
 const BaseActionCard = styled.View`

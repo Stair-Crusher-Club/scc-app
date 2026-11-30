@@ -54,7 +54,7 @@ export default function ChallengeConquestCompleteScreen({
             activeOpacity={0.8}
             hitSlop={14}
             onPress={() => navigation.goBack()}>
-            <CloseIcon width={20} height={20} color={color.black} />
+            <CloseIcon width={24} height={24} color={color.gray90v2} />
           </SccTouchableOpacity>
         </AppBar>
         {isLoading ? (
@@ -69,7 +69,8 @@ export default function ChallengeConquestCompleteScreen({
             keyExtractor={item => item.id}
             numColumns={2}
             columnWrapperStyle={{gap: 16, paddingHorizontal: 20}}
-            contentContainerStyle={{gap: 24, paddingBottom: 40}}
+            contentContainerStyle={{paddingBottom: 40}}
+            ItemSeparatorComponent={RowSeparator}
             ListHeaderComponent={
               <Header>
                 <ConquestBanner
@@ -78,7 +79,7 @@ export default function ChallengeConquestCompleteScreen({
                   onPress={() => setIsNicknameSheetVisible(true)}
                 />
                 <TotalLabel>
-                  전체<TotalCount>{placeLists.length}</TotalCount>
+                  전체 <TotalCount>{placeLists.length}</TotalCount>
                 </TotalLabel>
               </Header>
             }
@@ -102,11 +103,11 @@ export default function ChallengeConquestCompleteScreen({
   );
 }
 
+// Figma 283:6322 — 앱바 50(pad 14/20) + 1px 구분선.
 const AppBar = styled.View`
   flex-direction: row;
   align-items: center;
-  height: 52px;
-  padding-horizontal: 20px;
+  padding: 14px 20px;
   gap: 12px;
   border-bottom-width: 1px;
   border-bottom-color: ${color.gray15v2};
@@ -116,22 +117,26 @@ const AppBarTitle = styled.Text`
   flex: 1;
   font-size: 18px;
   font-family: ${font.pretendardSemibold};
-  line-height: 26px;
-  letter-spacing: -0.36px;
-  color: ${color.gray90v2};
+  line-height: 21.5px;
+  color: ${color.black};
 `;
 
+// 배너 위 16, 배너→라벨 16, 라벨→그리드 16.
 const Header = styled.View`
-  padding: 16px 20px 0 20px;
+  padding: 16px 20px;
   gap: 16px;
 `;
 
 const TotalLabel = styled.Text`
-  font-size: 15px;
+  font-size: 16px;
   font-family: ${font.pretendardRegular};
-  line-height: 22px;
-  letter-spacing: -0.3px;
+  line-height: 19.1px;
   color: ${color.gray50v2};
+`;
+
+// 그리드 행 간격 24.
+const RowSeparator = styled.View`
+  height: 24px;
 `;
 
 const TotalCount = styled.Text`

@@ -621,7 +621,8 @@ const CoverHeaderSection = styled.View`
 `;
 
 const CoverSaveShareContainer = styled.View`
-  padding: 24px 20px 20px 20px;
+  padding: 16px 20px 20px 20px;
+  background-color: ${color.white};
 `;
 
 const InfoBlock = styled.View`
