@@ -2638,6 +2638,44 @@ export interface GetBbucleRoadPageResponseDto {
 /**
  * 
  * @export
+ * @interface GetChallengeConquestCompleteRequestDto
+ */
+export interface GetChallengeConquestCompleteRequestDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof GetChallengeConquestCompleteRequestDto
+     */
+    'challengeId': string;
+}
+/**
+ * 
+ * @export
+ * @interface GetChallengeConquestCompleteResponseDto
+ */
+export interface GetChallengeConquestCompleteResponseDto {
+    /**
+     * 홈 카드의 displayName 과 같은 값(브랜드명 단독, 예 올리브영)
+     * @type {string}
+     * @memberof GetChallengeConquestCompleteResponseDto
+     */
+    'challengeDisplayName': string;
+    /**
+     * 챌린지 참여 전원의 닉네임(참여 시각 오름차순). 탈퇴 유저 제외.
+     * @type {Array<string>}
+     * @memberof GetChallengeConquestCompleteResponseDto
+     */
+    'participantNicknames': Array<string>;
+    /**
+     * 이 챌린지에 연결된 저장리스트(createdAt 오름차순). 삭제·PRIVATE 제외.
+     * @type {Array<PlaceListDto>}
+     * @memberof GetChallengeConquestCompleteResponseDto
+     */
+    'placeLists': Array<PlaceListDto>;
+}
+/**
+ * 
+ * @export
  * @interface GetChallengeRequestDto
  */
 export interface GetChallengeRequestDto {
@@ -5083,6 +5121,24 @@ export interface PlaceListDto {
      * @memberof PlaceListDto
      */
     'owner': PlaceListOwnerDto;
+    /**
+     * 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+     * @type {string}
+     * @memberof PlaceListDto
+     */
+    'coverImageUrl'?: string | null;
+    /**
+     * 이 리스트가 속한 챌린지 ID
+     * @type {string}
+     * @memberof PlaceListDto
+     */
+    'challengeId'?: string | null;
+    /**
+     * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
+     * @type {Array<string>}
+     * @memberof PlaceListDto
+     */
+    'districtFilters': Array<string>;
     /**
      * 
      * @type {EpochMillisTimestamp}
@@ -9171,6 +9227,46 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary 챌린지 정복 완료 화면 데이터(정복자 닉네임, 연결된 저장리스트)를 조회한다.
+         * @param {GetChallengeConquestCompleteRequestDto} getChallengeConquestCompleteRequestDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getChallengeConquestComplete: async (getChallengeConquestCompleteRequestDto: GetChallengeConquestCompleteRequestDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'getChallengeConquestCompleteRequestDto' is not null or undefined
+            assertParamExists('getChallengeConquestComplete', 'getChallengeConquestCompleteRequestDto', getChallengeConquestCompleteRequestDto)
+            const localVarPath = `/getChallengeConquestComplete`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Anonymous required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(getChallengeConquestCompleteRequestDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 챌린지 리스트에서 공개된 챌린지를 선택해서 챌린지를 조회한다.
          * @param {GetChallengeRequestDto} getChallengeRequestDto 
          * @param {*} [options] Override http request option.
@@ -12496,6 +12592,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 챌린지 정복 완료 화면 데이터(정복자 닉네임, 연결된 저장리스트)를 조회한다.
+         * @param {GetChallengeConquestCompleteRequestDto} getChallengeConquestCompleteRequestDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getChallengeConquestComplete(getChallengeConquestCompleteRequestDto: GetChallengeConquestCompleteRequestDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetChallengeConquestCompleteResponseDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getChallengeConquestComplete(getChallengeConquestCompleteRequestDto, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
          * @summary 챌린지 리스트에서 공개된 챌린지를 선택해서 챌린지를 조회한다.
          * @param {GetChallengeRequestDto} getChallengeRequestDto 
          * @param {*} [options] Override http request option.
@@ -13583,6 +13690,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
+         * @summary 챌린지 정복 완료 화면 데이터(정복자 닉네임, 연결된 저장리스트)를 조회한다.
+         * @param {GetChallengeConquestCompleteRequestDto} getChallengeConquestCompleteRequestDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getChallengeConquestComplete(getChallengeConquestCompleteRequestDto: GetChallengeConquestCompleteRequestDto, options?: any): AxiosPromise<GetChallengeConquestCompleteResponseDto> {
+            return localVarFp.getChallengeConquestComplete(getChallengeConquestCompleteRequestDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 챌린지 리스트에서 공개된 챌린지를 선택해서 챌린지를 조회한다.
          * @param {GetChallengeRequestDto} getChallengeRequestDto 
          * @param {*} [options] Override http request option.
@@ -14632,6 +14749,18 @@ export class DefaultApi extends BaseAPI {
      */
     public getBbucleRoadPage(getBbucleRoadPageRequestDto: GetBbucleRoadPageRequestDto, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).getBbucleRoadPage(getBbucleRoadPageRequestDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 챌린지 정복 완료 화면 데이터(정복자 닉네임, 연결된 저장리스트)를 조회한다.
+     * @param {GetChallengeConquestCompleteRequestDto} getChallengeConquestCompleteRequestDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getChallengeConquestComplete(getChallengeConquestCompleteRequestDto: GetChallengeConquestCompleteRequestDto, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getChallengeConquestComplete(getChallengeConquestCompleteRequestDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

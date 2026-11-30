@@ -106,6 +106,24 @@ export default function QuickMenuSection({
     navigation.navigate('SearchUnconqueredPlaces', {});
   };
 
+  const isChallengeConquered =
+    challenge != null &&
+    challenge.goal > 0 &&
+    challenge.contributionsCount >= challenge.goal;
+  const challengeCardHeader = challenge && (
+    <ChallengeCardHeader>
+      <ChallengeCardTitle numberOfLines={2}>
+        {`${challenge.displayName} ${isChallengeConquered ? '정복 완료' : '정복하기'}`}
+      </ChallengeCardTitle>
+      <ChallengeCardCount>
+        <ChallengeCardCountNumber>
+          {challenge.contributionsCount}
+        </ChallengeCardCountNumber>
+        <ChallengeCardCountGoal>{` /${challenge.goal} 곳`}</ChallengeCardCountGoal>
+      </ChallengeCardCount>
+    </ChallengeCardHeader>
+  );
+
   return (
     <LogParamsProvider params={{displaySectionName: 'quick_menu_section'}}>
       <Container>
@@ -175,31 +193,36 @@ export default function QuickMenuSection({
                 offset={-12}
               />
             )}
-            <SccPressable
-              elementName="home_v2_ctpl_challenge_card"
-              onPress={() => goToChallengeMap(challenge.challengeId)}>
+            {isChallengeConquered ? (
               <ChallengeCard>
-                <ChallengeCardHeader>
-                  <ChallengeCardTitle numberOfLines={2}>
-                    {`${challenge.displayName} 정복하기`}
-                  </ChallengeCardTitle>
-                  <ChallengeCardCount>
-                    <ChallengeCardCountNumber>
-                      {challenge.contributionsCount}
-                    </ChallengeCardCountNumber>
-                    <ChallengeCardCountGoal>
-                      {` /${challenge.goal} 곳`}
-                    </ChallengeCardCountGoal>
-                  </ChallengeCardCount>
-                </ChallengeCardHeader>
-                <ChallengeProgressBar
-                  size="home"
-                  contributionsCount={challenge.contributionsCount}
-                  goal={challenge.goal}
-                  milestones={challenge.milestones}
-                />
+                {challengeCardHeader}
+                <SccPressable
+                  elementName="home_v2_ctpl_challenge_conquest_complete_button"
+                  onPress={() =>
+                    navigation.navigate('ChallengeConquestComplete', {
+                      challengeId: challenge.challengeId,
+                    })
+                  }>
+                  <ConfirmButton>
+                    <ConfirmButtonText>확인하기</ConfirmButtonText>
+                  </ConfirmButton>
+                </SccPressable>
               </ChallengeCard>
-            </SccPressable>
+            ) : (
+              <SccPressable
+                elementName="home_v2_ctpl_challenge_card"
+                onPress={() => goToChallengeMap(challenge.challengeId)}>
+                <ChallengeCard>
+                  {challengeCardHeader}
+                  <ChallengeProgressBar
+                    size="home"
+                    contributionsCount={challenge.contributionsCount}
+                    goal={challenge.goal}
+                    milestones={challenge.milestones}
+                  />
+                </ChallengeCard>
+              </SccPressable>
+            )}
           </View>
         )}
       </Container>
@@ -259,6 +282,24 @@ const ChallengeCardCountGoal = styled.Text`
   font-family: ${font.pretendardMedium};
   line-height: 22px;
   letter-spacing: -0.3px;
+`;
+
+// Figma 281:5910: 진행 바 자리의 전폭 [확인하기] 버튼.
+const ConfirmButton = styled.View`
+  height: 48px;
+  margin-top: 12px;
+  border-radius: 8px;
+  background-color: ${color.brand40};
+  align-items: center;
+  justify-content: center;
+`;
+
+const ConfirmButtonText = styled.Text`
+  color: ${color.white};
+  font-size: 16px;
+  font-family: ${font.pretendardSemibold};
+  line-height: 24px;
+  letter-spacing: -0.32px;
 `;
 
 const BaseActionCard = styled.View`
