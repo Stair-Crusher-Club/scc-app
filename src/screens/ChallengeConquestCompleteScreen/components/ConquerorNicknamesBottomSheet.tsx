@@ -57,7 +57,9 @@ const Handle = styled.View`
   background-color: ${color.conquestSheetHandle};
 `;
 
+// Figma 322:8410 header 높이 21 — 대체 폰트 ✕ 의 font padding 이 행을 키우지 않게 고정한다.
 const TitleRow = styled.View`
+  height: 21px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -74,8 +76,11 @@ const TitleCount = styled.Text`
   color: ${color.brand30};
 `;
 
+// ✕ 는 Pretendard 에 없어 대체 폰트로 그려진다 — line-height 를 고정하지 않으면 대체 폰트의
+// 더 큰 줄 높이로 헤더 행이 커져 제목·본문이 밀린다(실측 +2.5/+5.6dp).
 const CloseGlyph = styled.Text`
   font-size: 18px;
+  line-height: 21.5px;
   font-family: ${font.pretendardMedium};
   color: ${color.conquestMuted};
 `;

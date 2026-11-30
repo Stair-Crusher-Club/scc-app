@@ -79,7 +79,7 @@ export default function ChallengeConquestCompleteScreen({
                   onPress={() => setIsNicknameSheetVisible(true)}
                 />
                 <TotalLabel>
-                  전체 <TotalCount>{placeLists.length}</TotalCount>
+                  전체<TotalCount>{placeLists.length}</TotalCount>
                 </TotalLabel>
               </Header>
             }

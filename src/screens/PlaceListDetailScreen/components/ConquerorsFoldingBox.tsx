@@ -64,9 +64,11 @@ const Container = styled.View`
   background-color: ${color.conquestSkyBg};
 `;
 
+// Figma 286:6691: #121214, 노드 opacity 0.15.
 const Divider = styled.View`
   height: 1px;
   background-color: ${color.conquestTitle};
+  opacity: 0.15;
 `;
 
 const TitleRow = styled.View`
