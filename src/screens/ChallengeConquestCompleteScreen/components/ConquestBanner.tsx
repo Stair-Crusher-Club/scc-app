@@ -1,6 +1,15 @@
 import React, {useState} from 'react';
 import {Image} from 'react-native';
-import Svg, {Rect, Text as SvgText, TSpan} from 'react-native-svg';
+import Svg, {
+  Defs,
+  FeColorMatrix,
+  FeGaussianBlur,
+  Filter,
+  G,
+  Rect,
+  Text as SvgText,
+  TSpan,
+} from 'react-native-svg';
 import styled from 'styled-components/native';
 
 import {SccPressable} from '@/components/SccPressable';
@@ -8,7 +17,8 @@ import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 
 // Figma 322:7577 배너(350x112). Figma 좌표는 배너 바깥 기준인데 RN absolute 자식은
-// border(2px) 안쪽 기준이라 모든 좌표에서 BORDER 를 뺀다.
+// border(2px) 안쪽 기준이라 모든 좌표에서 BORDER 를 뺀다. 배너 폭은 화면폭-40 이라 350 이 아닐 수 있어
+// 텍스트는 왼쪽, 일러스트는 오른쪽 기준으로 둔다(Figma 350 에서의 우측 여백 그대로).
 const BANNER_HEIGHT = 112;
 const BORDER = 2;
 const HEADLINE_LEFT = 18 - BORDER;
@@ -18,7 +28,12 @@ const HEADLINE_LINE_HEIGHT = 27.5;
 // Figma(26)보다 2.6 낮아 그만큼 올린다.
 const HEADLINE_FIRST_BASELINE = 43.4 - BORDER;
 // Figma stroke 2.5 OUTSIDE — svg 는 stroke 가 중앙 정렬이라 2배 굵기 stroke 레이어 위에 fill 레이어를 겹친다.
+// (에뮬레이터 실측 바깥 두께 2.29dp ≈ Figma export 2.33dp — 굵기는 맞고, 딱딱해 보이던 건 glow 부재였다.)
 const HEADLINE_OUTLINE_OFFSET = 2.5;
+// Figma DROP_SHADOW #1D85FF a0.5, radius 10, offset 0 → Gaussian σ = radius / 2.
+const HEADLINE_GLOW_ID = 'conquestHeadlineGlow';
+const HEADLINE_GLOW_STD_DEVIATION = 5;
+const HEADLINE_GLOW_ALPHA = 0.5;
 const HEADLINE_OUTLINE_WIDTH = HEADLINE_OUTLINE_OFFSET * 2;
 // `N명` 밑줄 — Android react-native-svg 는 TSpan textDecoration 을 그리지 않아 Rect 로 그린다.
 // Figma 322:7577 export 실측: 밑줄 코어 y 45.33~46.33(배너 바깥 기준), 텍스트 시작 x 부터 `N명` 폭만큼.
@@ -39,8 +54,9 @@ export default function ConquestBanner({
   const [countWidth, setCountWidth] = useState(0);
   const countText = `${participantCount}명`;
 
-  const renderHeadline = (layer: 'outline' | 'fill') => {
-    const isOutline = layer === 'outline';
+  // glow = outline 과 같은 도형을 블러한 맨 아래 레이어.
+  const renderHeadline = (layer: 'glow' | 'outline' | 'fill') => {
+    const isOutline = layer !== 'fill';
     const baseFill = isOutline ? color.brand30 : color.white;
     const underlineInset = isOutline ? HEADLINE_OUTLINE_OFFSET : 0;
     return (
@@ -87,7 +103,7 @@ export default function ConquestBanner({
           source={require('@/assets/img/img_conquest_banner_store.png')}
           style={{
             position: 'absolute',
-            left: 222 - BORDER,
+            right: 350 - 222 - 120 - BORDER,
             top: -4 - BORDER,
             width: 120,
             height: 120,
@@ -97,7 +113,7 @@ export default function ConquestBanner({
           source={require('@/assets/img/img_conquest_banner_willy.png')}
           style={{
             position: 'absolute',
-            left: 296 - BORDER,
+            right: 350 - 296 - 52 - BORDER,
             top: 58 - BORDER,
             width: 52,
             height: 52,
@@ -113,6 +129,44 @@ export default function ConquestBanner({
           width="100%"
           height={BANNER_HEIGHT}
           style={{position: 'absolute', left: 0, top: 0}}>
+          <Defs>
+            {/* 글로우가 텍스트 bbox 밖으로 번지므로 필터 영역을 배너 전체로 잡는다. */}
+            <Filter
+              id={HEADLINE_GLOW_ID}
+              filterUnits="userSpaceOnUse"
+              x={-20}
+              y={-20}
+              width={440}
+              height={BANNER_HEIGHT + 40}>
+              <FeGaussianBlur stdDeviation={HEADLINE_GLOW_STD_DEVIATION} />
+              <FeColorMatrix
+                type="matrix"
+                values={[
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  HEADLINE_GLOW_ALPHA,
+                  0,
+                ]}
+              />
+            </Filter>
+          </Defs>
+          <G filter={`url(#${HEADLINE_GLOW_ID})`}>{renderHeadline('glow')}</G>
           {renderHeadline('outline')}
           {renderHeadline('fill')}
         </Svg>
