@@ -218,7 +218,7 @@ const PlaceListDetailScreen = ({
   const owner = data?.placeList?.owner;
   const themes = data?.placeList?.themes ?? [];
   const coverImageUrl = data?.placeList?.coverImageUrl;
-  const challengeId = data?.placeList?.challengeId;
+  const conquerors = data?.placeList?.conquerors;
   const districtFilters = data?.placeList?.districtFilters ?? [];
 
   // 지도뷰 자치구 칩 필터 (Figma 288:6887). null = 전체. 리스트뷰에는 적용하지 않는다.
@@ -353,8 +353,8 @@ const PlaceListDetailScreen = ({
                 priority="high"
                 resizeMode="contain"
               />
-              {challengeId ? (
-                <ConquerorsFoldingBox challengeId={challengeId} />
+              {conquerors ? (
+                <ConquerorsFoldingBox conquerors={conquerors} />
               ) : null}
               <CoverSaveShareContainer>{saveShareRow}</CoverSaveShareContainer>
             </CoverHeaderSection>
@@ -441,7 +441,7 @@ const PlaceListDetailScreen = ({
     },
     [
       coverImageUrl,
-      challengeId,
+      conquerors,
       owner,
       description,
       isSaved,

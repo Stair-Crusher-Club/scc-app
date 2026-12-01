@@ -38,7 +38,7 @@ export default function ChallengeConquestCompleteScreen({
 
   const displayName = data?.challengeDisplayName ?? '';
   const nicknames = data?.participantNicknames ?? [];
-  const placeLists = data?.placeLists ?? [];
+  const cards = data?.cards ?? [];
 
   return (
     <LogParamsProvider params={{challenge_id: challengeId}}>
@@ -65,8 +65,8 @@ export default function ChallengeConquestCompleteScreen({
           </ErrorContainer>
         ) : (
           <FlatList
-            data={placeLists}
-            keyExtractor={item => item.id}
+            data={cards}
+            keyExtractor={item => item.placeList.id}
             numColumns={2}
             columnWrapperStyle={{gap: 16, paddingHorizontal: 20}}
             contentContainerStyle={{paddingBottom: 40}}
@@ -79,15 +79,17 @@ export default function ChallengeConquestCompleteScreen({
                   onPress={() => setIsNicknameSheetVisible(true)}
                 />
                 <TotalLabel>
-                  전체<TotalCount>{placeLists.length}</TotalCount>
+                  전체<TotalCount>{cards.length}</TotalCount>
                 </TotalLabel>
               </Header>
             }
             renderItem={({item}) => (
               <ConquestPlaceListCard
-                placeList={item}
+                card={item}
                 onPress={() =>
-                  navigation.navigate('PlaceListDetail', {placeListId: item.id})
+                  navigation.navigate('PlaceListDetail', {
+                    placeListId: item.placeList.id,
+                  })
                 }
               />
             )}

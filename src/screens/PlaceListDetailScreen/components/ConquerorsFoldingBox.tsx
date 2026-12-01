@@ -6,19 +6,15 @@ import AngleBracketUpIcon from '@/assets/icon/ic_angle_bracket_up.svg';
 import {SccPressable} from '@/components/SccPressable';
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
-import {useChallengeConquestComplete} from '@/hooks/useChallengeConquestComplete';
+import {PlaceListConquerorsDto} from '@/generated-sources/openapi';
 
-// Figma 284:6339 「함께 정복한 사람들」 폴딩 박스. 접힘 = divider + 타이틀 행만. 조회 실패/로딩 중엔 박스만 숨긴다.
+// Figma 284:6339 「함께 정복한 사람들」 폴딩 박스. 접힘 = divider + 타이틀 행만.
 export default function ConquerorsFoldingBox({
-  challengeId,
+  conquerors,
 }: {
-  challengeId: string;
+  conquerors: PlaceListConquerorsDto;
 }) {
-  const {data} = useChallengeConquestComplete(challengeId);
   const [isExpanded, setIsExpanded] = useState(true);
-  if (!data) {
-    return null;
-  }
   return (
     <Container>
       <Divider />
@@ -47,10 +43,10 @@ export default function ConquerorsFoldingBox({
       {isExpanded ? (
         <>
           <Guide>
-            {`· ${data.challengeDisplayName} 정복하기에 `}
+            {`· ${conquerors.targetKeyword} 정복하기에 `}
             <GuideEmphasis>참여한 모든 크루</GuideEmphasis>의 닉네임이에요.
           </Guide>
-          <Nicknames>{data.participantNicknames.join(' · ')}</Nicknames>
+          <Nicknames>{conquerors.nicknames.join(' · ')}</Nicknames>
         </>
       ) : null}
     </Container>

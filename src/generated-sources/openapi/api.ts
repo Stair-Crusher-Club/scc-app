@@ -1134,6 +1134,31 @@ export interface ChallengeB2bFormSchemaDto {
     'availableFields'?: Array<ChallengeB2bFormAvailableFieldDto>;
 }
 /**
+ * 챌린지 정복 완료 화면의 권역 카드 한 장.
+ * @export
+ * @interface ChallengeConquestCardDto
+ */
+export interface ChallengeConquestCardDto {
+    /**
+     * 카드 제목 (예: 올리브영 서울 정복 : 서울 전체)
+     * @type {string}
+     * @memberof ChallengeConquestCardDto
+     */
+    'title': string;
+    /**
+     * 카드 부제 (예: 서울 25개 자치구). 앱이 뒤에 장소 수를 붙인다.
+     * @type {string}
+     * @memberof ChallengeConquestCardDto
+     */
+    'subtitle': string;
+    /**
+     * 
+     * @type {PlaceListDto}
+     * @memberof ChallengeConquestCardDto
+     */
+    'placeList': PlaceListDto;
+}
+/**
  * 
  * @export
  * @interface ChallengeCrusherGroupDto
@@ -2661,17 +2686,17 @@ export interface GetChallengeConquestCompleteResponseDto {
      */
     'challengeDisplayName': string;
     /**
-     * 챌린지 참여 전원의 닉네임(참여 시각 오름차순). 탈퇴 유저 제외.
+     * 정복 완료 화면에 지정된 참여자의 닉네임(지정 순서). 탈퇴·프로필 없는 유저 제외.
      * @type {Array<string>}
      * @memberof GetChallengeConquestCompleteResponseDto
      */
     'participantNicknames': Array<string>;
     /**
-     * 이 챌린지에 연결된 저장리스트(createdAt 오름차순). 삭제·PRIVATE 제외.
-     * @type {Array<PlaceListDto>}
+     * 권역 카드(저장리스트) 목록. 어드민이 지정한 순서. 삭제·PRIVATE 저장리스트의 카드는 제외.
+     * @type {Array<ChallengeConquestCardDto>}
      * @memberof GetChallengeConquestCompleteResponseDto
      */
-    'placeLists': Array<PlaceListDto>;
+    'cards': Array<ChallengeConquestCardDto>;
 }
 /**
  * 
@@ -5044,6 +5069,25 @@ export type PlaceListAccessControlDto = typeof PlaceListAccessControlDto[keyof t
 
 
 /**
+ * 저장리스트 상세의 「함께 정복한 사람들」.
+ * @export
+ * @interface PlaceListConquerorsDto
+ */
+export interface PlaceListConquerorsDto {
+    /**
+     * 안내문에 들어갈 정복 대상 브랜드명 (예: 올리브영)
+     * @type {string}
+     * @memberof PlaceListConquerorsDto
+     */
+    'targetKeyword': string;
+    /**
+     * 정복자 닉네임(저장 순서). 탈퇴·프로필 없는 유저 제외.
+     * @type {Array<string>}
+     * @memberof PlaceListConquerorsDto
+     */
+    'nicknames': Array<string>;
+}
+/**
  * 저장 리스트 정보
  * @export
  * @interface PlaceListDto
@@ -5128,11 +5172,11 @@ export interface PlaceListDto {
      */
     'coverImageUrl'?: string | null;
     /**
-     * 이 리스트가 속한 챌린지 ID
-     * @type {string}
+     * 
+     * @type {PlaceListConquerorsDto}
      * @memberof PlaceListDto
      */
-    'challengeId'?: string | null;
+    'conquerors'?: PlaceListConquerorsDto;
     /**
      * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
      * @type {Array<string>}

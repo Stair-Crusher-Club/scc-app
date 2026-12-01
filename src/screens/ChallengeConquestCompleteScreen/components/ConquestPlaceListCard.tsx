@@ -6,22 +6,23 @@ import {SccPressable} from '@/components/SccPressable';
 import SccRemoteImage from '@/components/SccRemoteImage';
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
-import {PlaceListDto} from '@/generated-sources/openapi';
+import {ChallengeConquestCardDto} from '@/generated-sources/openapi';
 
 const IMAGE_HEIGHT = 110;
 // 좌우 20 + 열 간격 16. 홀수 개일 때 마지막 카드가 전폭으로 늘어나지 않게 고정 폭을 쓴다.
 const CARD_WIDTH = (Dimensions.get('window').width - 20 * 2 - 16) / 2;
 
-// Figma 283:6322 권역 카드 (2열 그리드의 한 칸).
+// Figma 283:6322 권역 카드 (2열 그리드의 한 칸). 제목·부제는 챌린지에 저장된 카드 전용 값이다.
 export default function ConquestPlaceListCard({
-  placeList,
+  card,
   onPress,
 }: {
-  placeList: PlaceListDto;
+  card: ChallengeConquestCardDto;
   onPress: () => void;
 }) {
-  const subtitle = placeList.description
-    ? `${placeList.description} · ${placeList.placeCount}곳`
+  const {placeList} = card;
+  const subtitle = card.subtitle
+    ? `${card.subtitle} · ${placeList.placeCount}곳`
     : `${placeList.placeCount}곳`;
   return (
     <SccPressable
@@ -39,7 +40,7 @@ export default function ConquestPlaceListCard({
         ) : (
           <ImagePlaceholder />
         )}
-        <Title numberOfLines={2}>{placeList.name}</Title>
+        <Title numberOfLines={2}>{card.title}</Title>
         <Subtitle numberOfLines={2}>{subtitle}</Subtitle>
       </Container>
     </SccPressable>
