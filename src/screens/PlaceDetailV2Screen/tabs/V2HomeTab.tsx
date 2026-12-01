@@ -346,7 +346,7 @@ export default function V2HomeTab({
               fixedHeight={22.4}
             />
           )}
-          <B2BBannerText>이 계단뿌셔클럽과 함께했어요.</B2BBannerText>
+          <B2BBannerText>이/가 계단뿌셔클럽과 함께했어요.</B2BBannerText>
         </B2BLabelBanner>
       ) : (
         <ThickDivider />
