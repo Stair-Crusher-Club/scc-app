@@ -73,11 +73,14 @@ export default function ChallengeConquestCompleteScreen({
             ItemSeparatorComponent={RowSeparator}
             ListHeaderComponent={
               <Header>
-                <ConquestBanner
-                  displayName={displayName}
-                  participantCount={nicknames.length}
-                  onPress={() => setIsNicknameSheetVisible(true)}
-                />
+                {data.bannerImageUrl ? (
+                  <ConquestBanner
+                    imageUrl={data.bannerImageUrl}
+                    displayName={displayName}
+                    participantCount={nicknames.length}
+                    onPress={() => setIsNicknameSheetVisible(true)}
+                  />
+                ) : null}
                 <TotalLabel>
                   전체<TotalCount>{cards.length}</TotalCount>
                 </TotalLabel>

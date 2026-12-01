@@ -2686,6 +2686,12 @@ export interface GetChallengeConquestCompleteResponseDto {
      */
     'challengeDisplayName': string;
     /**
+     * 권역 카드 화면 상단 배너 통이미지 URL. 없으면 배너 영역을 숨긴다.
+     * @type {string}
+     * @memberof GetChallengeConquestCompleteResponseDto
+     */
+    'bannerImageUrl'?: string | null;
+    /**
      * 정복 완료 화면에 지정된 참여자의 닉네임(지정 순서). 탈퇴·프로필 없는 유저 제외.
      * @type {Array<string>}
      * @memberof GetChallengeConquestCompleteResponseDto

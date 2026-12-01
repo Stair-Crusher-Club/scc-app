@@ -106,7 +106,6 @@ export const color = {
   // challenge-conquest-complete (Figma 281:5706, _workspace/figma-precision.md)
   conquestSkyBg: '#EBF5FE',
   conquestThumbnailBg: '#E3F0FF',
-  conquestYellow: '#FFDB4D',
   conquestTitle: '#121214',
   conquestBody: '#33363D',
   conquestMuted: '#6B707A',
