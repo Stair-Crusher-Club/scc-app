@@ -7,7 +7,7 @@ import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import BottomSheet from '@/modals/BottomSheet/BottomSheet';
 
-// Figma 322:8408 — 정복자 닉네임 바텀시트 (높이 560 고정, 본문 스크롤).
+// Figma 322:8408 — 정복자 닉네임 바텀시트. 높이는 내용에 맞추고 최대 560(Figma), 넘치면 닉네임 문단만 스크롤.
 export default function ConquerorNicknamesBottomSheet({
   isVisible,
   nicknames,
@@ -35,7 +35,7 @@ export default function ConquerorNicknamesBottomSheet({
             <CloseGlyph>✕</CloseGlyph>
           </SccTouchableOpacity>
         </TitleRow>
-        <ScrollView style={{flex: 1}}>
+        <ScrollView style={{flexGrow: 0, flexShrink: 1}}>
           <Body>{nicknames.join(' · ')}</Body>
         </ScrollView>
       </Sheet>
@@ -44,7 +44,7 @@ export default function ConquerorNicknamesBottomSheet({
 }
 
 const Sheet = styled.View`
-  height: 560px;
+  max-height: 560px;
   padding: 12px 20px 24px 20px;
   gap: 14px;
 `;

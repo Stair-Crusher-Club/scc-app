@@ -46,11 +46,11 @@ export default function ConquerorsFoldingBox({
   );
 }
 
-// Figma 286:6690 — 통이미지 배경과 이어지는 하늘색 섹션.
+// 배경 #E3E4E8(gray20v2) — 사용자 지정(2026-12-01).
 const Container = styled.View`
   padding: 8px 24px 32px 24px;
   gap: 8px;
-  background-color: ${color.conquestSkyBg};
+  background-color: ${color.gray20v2};
 `;
 
 const TitleRow = styled.View`
