@@ -103,13 +103,13 @@ export default function SignupScreen({
 
   const handleBack = useCallback(() => {
     if (step === 1) {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
+      // Login 이 Signup 으로 replace 되어 돌아갈 스택이 없다 → 로그인 화면으로 보낸다.
+      // 토큰은 가입 완료 전까지 저장하지 않으므로 별도 로그아웃 처리는 필요 없다.
+      navigation.replace('Login', {asModal: route.params.asModal});
       return;
     }
     setStep(prev => prev - 1);
-  }, [step, navigation]);
+  }, [step, navigation, route.params.asModal]);
 
   // 헤더 백버튼 커스터마이즈
   useEffect(() => {

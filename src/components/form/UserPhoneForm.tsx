@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
+import axios from 'axios';
 import {TextInput} from 'react-native';
 import styled from 'styled-components/native';
 import {match} from 'ts-pattern';
@@ -8,6 +9,10 @@ import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import useAppComponents from '@/hooks/useAppComponents';
 import SignupBoxInput from '@/screens/SignupScreen/components/SignupBoxInput';
+import {
+  ApiErrorResponseCodeEnum,
+  ApiErrorResponse,
+} from '@/generated-sources/openapi';
 import {FormState} from '@/screens/SignupScreen/hooks/useUpdateUser';
 import ToastUtils from '@/utils/ToastUtils';
 
@@ -45,6 +50,8 @@ export default function UserPhoneForm({
     useState<VerificationStatus>('IDLE');
   const [timeRemaining, setTimeRemaining] = useState(TIMER_DURATION);
   const [token, setToken] = useState('');
+  // 서버가 인증번호 오류 외의 사유(예: 다른 로그인으로 가입된 번호)를 내려줄 때의 문구
+  const [serverErrorMessage, setServerErrorMessage] = useState<string>();
   const [isRequesting, setIsRequesting] = useState(false);
 
   const phoneInputRef = useRef<TextInput>(null);
@@ -155,6 +162,7 @@ export default function UserPhoneForm({
   // 인증번호 확인
   const handleVerifyCode = useCallback(async () => {
     setVerificationStatus('VERIFYING');
+    setServerErrorMessage(undefined);
 
     try {
       await api.updatePhoneNumberWithVerifCodePost(
@@ -177,7 +185,18 @@ export default function UserPhoneForm({
       }
 
       onVerificationComplete();
-    } catch {
+    } catch (e) {
+      if (axios.isAxiosError(e) && e.response?.status !== 500) {
+        const data = e.response?.data as ApiErrorResponse | undefined;
+        if (
+          data?.msg &&
+          data.code &&
+          data.code !==
+            ApiErrorResponseCodeEnum.PHONE_NUMBER_VERIFICATION_FAILED
+        ) {
+          setServerErrorMessage(data.msg);
+        }
+      }
       setVerificationStatus('ERROR');
     }
   }, [
@@ -206,7 +225,10 @@ export default function UserPhoneForm({
   const codeInputState: FormState | undefined = match(verificationStatus)
     .with(
       'ERROR',
-      () => ({errorMessage: '인증번호가 잘못되었습니다.'}) as const,
+      () =>
+        ({
+          errorMessage: serverErrorMessage ?? '인증번호가 잘못되었습니다.',
+        }) as const,
     )
     .with('SUCCESS', () => 'VALID' as const)
     .otherwise(() => undefined);
@@ -214,7 +236,7 @@ export default function UserPhoneForm({
   // 인증번호 캡션
   const getCodeCaption = () => {
     if (verificationStatus === 'ERROR') {
-      return '인증번호가 잘못되었습니다.';
+      return serverErrorMessage ?? '인증번호가 잘못되었습니다.';
     }
     if (verificationStatus === 'SUCCESS') {
       return '인증이 완료되었습니다';
