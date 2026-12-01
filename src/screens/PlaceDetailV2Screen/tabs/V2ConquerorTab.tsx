@@ -124,7 +124,7 @@ export default function V2ConquerorTab({
                   fixedHeight={17}
                 />
               )}
-              <B2BText>이 계단뿌셔클럽과 함께했어요.</B2BText>
+              <B2BText>이/가 계단뿌셔클럽과 함께했어요.</B2BText>
             </B2BLabelContainer>
           )}
         </React.Fragment>
