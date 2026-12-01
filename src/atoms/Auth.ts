@@ -34,6 +34,12 @@ export const isAnonymousUserAtom = atom(get =>
   isAnonymousUser(get(userInfoAtom)),
 );
 
+/** 로그인한 회원의 닉네임. 비로그인·비회원이면 undefined. (useMe 와 달리 userInfo 동기화 API 를 부르지 않는다) */
+export const myNicknameAtom = atom(get => {
+  const userInfo = get(userInfoAtom);
+  return isAnonymousUser(userInfo) ? undefined : userInfo?.nickname;
+});
+
 export const accessTokenAtom = atomForLocal<string>('scc-token');
 
 export const featureFlagAtom = atom<{

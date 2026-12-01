@@ -7,6 +7,7 @@ import {SccPressable} from '@/components/SccPressable';
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import {PlaceListConquerorsDto} from '@/generated-sources/openapi';
+import {useMyNicknameFirst} from '@/hooks/useMyNicknameFirst';
 
 // Figma 412:8375(최종본) 「함께 정복한 사람들」 폴딩 박스 — 제목 행(가운데, chevron 24) + 닉네임 문단. 접힘 = 제목 행만.
 export default function ConquerorsFoldingBox({
@@ -15,6 +16,7 @@ export default function ConquerorsFoldingBox({
   conquerors: PlaceListConquerorsDto;
 }) {
   const [isExpanded, setIsExpanded] = useState(true);
+  const nicknames = useMyNicknameFirst(conquerors.nicknames);
   return (
     <Container>
       <SccPressable
@@ -39,9 +41,7 @@ export default function ConquerorsFoldingBox({
           )}
         </TitleRow>
       </SccPressable>
-      {isExpanded ? (
-        <Nicknames>{conquerors.nicknames.join(' · ')}</Nicknames>
-      ) : null}
+      {isExpanded ? <Nicknames>{nicknames.join(' · ')}</Nicknames> : null}
     </Container>
   );
 }
