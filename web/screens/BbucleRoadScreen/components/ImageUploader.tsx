@@ -62,7 +62,7 @@ export default function ImageUploader({
         // 파일 확장자 추출
         const extension = file.name.split('.').pop()?.toLowerCase() || 'jpeg';
         const filenameExtension =
-          extension === 'jpg' ? 'jpeg' : (extension as 'jpeg' | 'png' | 'gif');
+          extension === 'jpg' ? 'jpeg' : (extension as 'jpeg' | 'png');
 
         // 이미지 업로드
         const uploadedUrl = await ImageFileUtils.uploadWebImage(

@@ -6,6 +6,7 @@ import ImageFile from '@/models/ImageFile';
 import ImageFileUtils, {
   UploadCancelledError,
   UploadProgress,
+  UploadTooLargeError,
 } from '@/utils/ImageFileUtils';
 import ToastUtils from '@/utils/ToastUtils';
 
@@ -30,7 +31,9 @@ export function showUploadFailedToast(error: unknown) {
   ToastUtils.show(
     error instanceof UploadCancelledError
       ? '사진 업로드를 취소했어요. 다시 등록해주세요.'
-      : '사진 업로드를 실패했습니다.',
+      : error instanceof UploadTooLargeError
+        ? '사진 용량이 너무 커요. 30MB 이하 사진으로 다시 올려주세요.'
+        : '사진 업로드를 실패했습니다.',
   );
 }
 

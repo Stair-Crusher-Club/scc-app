@@ -2963,6 +2963,31 @@ export interface GetImageUploadUrlsPostRequest {
 /**
  * 
  * @export
+ * @interface GetImageUploadUrlsV2PostRequest
+ */
+export interface GetImageUploadUrlsV2PostRequest {
+    /**
+     * 업로드할 이미지 수(최대 10).
+     * @type {number}
+     * @memberof GetImageUploadUrlsV2PostRequest
+     */
+    'count': number;
+    /**
+     * 업로드할 이미지의 확장자(png, jpg, jpeg). \'.\'을 붙이지 말아야 한다.
+     * @type {string}
+     * @memberof GetImageUploadUrlsV2PostRequest
+     */
+    'filenameExtension': string;
+    /**
+     * 
+     * @type {ImageUploadPurpose}
+     * @memberof GetImageUploadUrlsV2PostRequest
+     */
+    'purposeType'?: ImageUploadPurpose;
+}
+/**
+ * 
+ * @export
  * @interface GetNearbyAccessibilityStatusPost200Response
  */
 export interface GetNearbyAccessibilityStatusPost200Response {
@@ -3554,6 +3579,37 @@ export interface ImageReasonDto {
      * @memberof ImageReasonDto
      */
     'reason': string;
+}
+/**
+ * S3 presigned POST 폼.
+ * @export
+ * @interface ImageUploadFormDto
+ */
+export interface ImageUploadFormDto {
+    /**
+     * 폼을 POST 할 주소(버킷 엔드포인트).
+     * @type {string}
+     * @memberof ImageUploadFormDto
+     */
+    'url': string;
+    /**
+     * multipart 폼 필드. 전부 넣고 파일 필드(`file`)를 마지막에 둔다.
+     * @type {{ [key: string]: string; }}
+     * @memberof ImageUploadFormDto
+     */
+    'fields': { [key: string]: string; };
+    /**
+     * 업로드가 끝나면 이미지가 위치할 URL. 등록 API 에 이 값을 쓴다.
+     * @type {string}
+     * @memberof ImageUploadFormDto
+     */
+    'imageUrl': string;
+    /**
+     * 
+     * @type {EpochMillisTimestamp}
+     * @memberof ImageUploadFormDto
+     */
+    'expireAt': EpochMillisTimestamp;
 }
 /**
  * 
@@ -9592,6 +9648,46 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary 이미지 업로드용 presigned POST 폼을 받아 온다. S3 가 크기(1B~30MB)·Content-Type(image/jpeg, image/png)·key 를 강제한다. 클라이언트는 `fields` 를 모두 multipart 폼 필드로 넣고 파일(`file`)을 마지막 필드로 `url` 에 POST 한다.
+         * @param {GetImageUploadUrlsV2PostRequest} getImageUploadUrlsV2PostRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getImageUploadUrlsV2Post: async (getImageUploadUrlsV2PostRequest: GetImageUploadUrlsV2PostRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'getImageUploadUrlsV2PostRequest' is not null or undefined
+            assertParamExists('getImageUploadUrlsV2Post', 'getImageUploadUrlsV2PostRequest', getImageUploadUrlsV2PostRequest)
+            const localVarPath = `/getImageUploadUrlsV2`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Identified required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(getImageUploadUrlsV2PostRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 주변 정복 상태를 조회한다.
          * @param {GetNearbyAccessibilityStatusPostRequest} getNearbyAccessibilityStatusPostRequest 
          * @param {*} [options] Override http request option.
@@ -12615,6 +12711,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 이미지 업로드용 presigned POST 폼을 받아 온다. S3 가 크기(1B~30MB)·Content-Type(image/jpeg, image/png)·key 를 강제한다. 클라이언트는 `fields` 를 모두 multipart 폼 필드로 넣고 파일(`file`)을 마지막 필드로 `url` 에 POST 한다.
+         * @param {GetImageUploadUrlsV2PostRequest} getImageUploadUrlsV2PostRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getImageUploadUrlsV2Post(getImageUploadUrlsV2PostRequest: GetImageUploadUrlsV2PostRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ImageUploadFormDto>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getImageUploadUrlsV2Post(getImageUploadUrlsV2PostRequest, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
+         * 
          * @summary 주변 정복 상태를 조회한다.
          * @param {GetNearbyAccessibilityStatusPostRequest} getNearbyAccessibilityStatusPostRequest 
          * @param {*} [options] Override http request option.
@@ -13691,6 +13798,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
+         * @summary 이미지 업로드용 presigned POST 폼을 받아 온다. S3 가 크기(1B~30MB)·Content-Type(image/jpeg, image/png)·key 를 강제한다. 클라이언트는 `fields` 를 모두 multipart 폼 필드로 넣고 파일(`file`)을 마지막 필드로 `url` 에 POST 한다.
+         * @param {GetImageUploadUrlsV2PostRequest} getImageUploadUrlsV2PostRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getImageUploadUrlsV2Post(getImageUploadUrlsV2PostRequest: GetImageUploadUrlsV2PostRequest, options?: any): AxiosPromise<Array<ImageUploadFormDto>> {
+            return localVarFp.getImageUploadUrlsV2Post(getImageUploadUrlsV2PostRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 주변 정복 상태를 조회한다.
          * @param {GetNearbyAccessibilityStatusPostRequest} getNearbyAccessibilityStatusPostRequest 
          * @param {*} [options] Override http request option.
@@ -14762,6 +14879,18 @@ export class DefaultApi extends BaseAPI {
      */
     public getImageUploadUrlsPost(getImageUploadUrlsPostRequest: GetImageUploadUrlsPostRequest, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).getImageUploadUrlsPost(getImageUploadUrlsPostRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 이미지 업로드용 presigned POST 폼을 받아 온다. S3 가 크기(1B~30MB)·Content-Type(image/jpeg, image/png)·key 를 강제한다. 클라이언트는 `fields` 를 모두 multipart 폼 필드로 넣고 파일(`file`)을 마지막 필드로 `url` 에 POST 한다.
+     * @param {GetImageUploadUrlsV2PostRequest} getImageUploadUrlsV2PostRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getImageUploadUrlsV2Post(getImageUploadUrlsV2PostRequest: GetImageUploadUrlsV2PostRequest, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getImageUploadUrlsV2Post(getImageUploadUrlsV2PostRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
