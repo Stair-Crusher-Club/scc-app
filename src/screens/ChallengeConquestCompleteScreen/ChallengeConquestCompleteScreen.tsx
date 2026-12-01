@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {FlatList} from 'react-native';
+import {FlatList, View} from 'react-native';
 import styled from 'styled-components/native';
 
 import CloseIcon from '@/assets/icon/close.svg';
@@ -72,7 +72,7 @@ export default function ChallengeConquestCompleteScreen({
             contentContainerStyle={{paddingBottom: 40}}
             ItemSeparatorComponent={RowSeparator}
             ListHeaderComponent={
-              <Header>
+              <View>
                 {data.bannerImageUrl ? (
                   <ConquestBanner
                     imageUrl={data.bannerImageUrl}
@@ -81,10 +81,12 @@ export default function ChallengeConquestCompleteScreen({
                     onPress={() => setIsNicknameSheetVisible(true)}
                   />
                 ) : null}
-                <TotalLabel>
-                  전체<TotalCount>{cards.length}</TotalCount>
-                </TotalLabel>
-              </Header>
+                <CountRow $hasBanner={!!data.bannerImageUrl}>
+                  <TotalLabel>
+                    전체<TotalCount>{cards.length}</TotalCount>
+                  </TotalLabel>
+                </CountRow>
+              </View>
             }
             renderItem={({item}) => (
               <ConquestPlaceListCard
@@ -127,9 +129,10 @@ const AppBarTitle = styled.Text`
 `;
 
 // 배너 위 16, 배너→라벨 16, 라벨→그리드 16.
-const Header = styled.View`
-  padding: 16px 20px;
-  gap: 16px;
+// Figma 420:8548: 배너는 앱바 바로 아래 전폭(y94 h120), `전체N` 은 배너 끝에서 24(y238), 그리드는 그 아래 16.
+// 배너가 없으면 앱바 아래 16.
+const CountRow = styled.View<{$hasBanner: boolean}>`
+  padding: ${({$hasBanner}) => ($hasBanner ? 24 : 16)}px 20px 16px 20px;
 `;
 
 const TotalLabel = styled.Text`

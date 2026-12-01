@@ -3480,6 +3480,12 @@ export interface HomeQuickActionChallengeDto {
      * @memberof HomeQuickActionChallengeDto
      */
     'hasUnconqueredPlaceNearby': boolean;
+    /**
+     * 정복 완료 상태의 홈 카드 통이미지 URL. 있으면 완료 상태에서 이 이미지를 카드로 보여준다. 없으면 기존 텍스트 카드.
+     * @type {string}
+     * @memberof HomeQuickActionChallengeDto
+     */
+    'completedCardImageUrl'?: string | null;
 }
 /**
  * 홈 quick action 영역. 지금은 정복하기 진척 카드 하나뿐이지만, 이 영역에 노출되는 항목이 늘어날 수 있어 래퍼를 둔다. 
@@ -5080,12 +5086,6 @@ export type PlaceListAccessControlDto = typeof PlaceListAccessControlDto[keyof t
  * @interface PlaceListConquerorsDto
  */
 export interface PlaceListConquerorsDto {
-    /**
-     * 안내문에 들어갈 정복 대상 브랜드명 (예: 올리브영)
-     * @type {string}
-     * @memberof PlaceListConquerorsDto
-     */
-    'targetKeyword': string;
     /**
      * 정복자 닉네임(저장 순서). 탈퇴·프로필 없는 유저 제외.
      * @type {Array<string>}

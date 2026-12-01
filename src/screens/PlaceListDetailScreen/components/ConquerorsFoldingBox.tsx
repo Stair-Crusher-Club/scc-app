@@ -8,7 +8,7 @@ import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import {PlaceListConquerorsDto} from '@/generated-sources/openapi';
 
-// Figma 284:6339 「함께 정복한 사람들」 폴딩 박스. 접힘 = divider + 타이틀 행만.
+// Figma 412:8375(최종본) 「함께 정복한 사람들」 폴딩 박스 — 제목 행(가운데, chevron 24) + 닉네임 문단. 접힘 = 제목 행만.
 export default function ConquerorsFoldingBox({
   conquerors,
 }: {
@@ -17,7 +17,6 @@ export default function ConquerorsFoldingBox({
   const [isExpanded, setIsExpanded] = useState(true);
   return (
     <Container>
-      <Divider />
       <SccPressable
         elementName="place_list_detail_conquerors_toggle"
         accessibilityRole="button"
@@ -27,27 +26,21 @@ export default function ConquerorsFoldingBox({
           <Title>함께 정복한 사람들</Title>
           {isExpanded ? (
             <AngleBracketUpIcon
-              width={16}
-              height={16}
+              width={24}
+              height={24}
               color={color.conquestTitle}
             />
           ) : (
             <AngleBracketDownIcon
-              width={16}
-              height={16}
+              width={24}
+              height={24}
               color={color.conquestTitle}
             />
           )}
         </TitleRow>
       </SccPressable>
       {isExpanded ? (
-        <>
-          <Guide>
-            {`· ${conquerors.targetKeyword} 정복하기에 `}
-            <GuideEmphasis>참여한 모든 크루</GuideEmphasis>의 닉네임이에요.
-          </Guide>
-          <Nicknames>{conquerors.nicknames.join(' · ')}</Nicknames>
-        </>
+        <Nicknames>{conquerors.nicknames.join(' · ')}</Nicknames>
       ) : null}
     </Container>
   );
@@ -58,13 +51,6 @@ const Container = styled.View`
   padding: 8px 24px 32px 24px;
   gap: 8px;
   background-color: ${color.conquestSkyBg};
-`;
-
-// Figma 286:6691: #121214, 노드 opacity 0.15.
-const Divider = styled.View`
-  height: 1px;
-  background-color: ${color.conquestTitle};
-  opacity: 0.15;
 `;
 
 const TitleRow = styled.View`
@@ -80,17 +66,6 @@ const Title = styled.Text`
   font-family: ${font.pretendardBold};
   line-height: 23.9px;
   color: ${color.conquestTitle};
-`;
-
-const Guide = styled.Text`
-  font-size: 14px;
-  font-family: ${font.pretendardRegular};
-  line-height: 16.7px;
-  color: ${color.conquestBody};
-`;
-
-const GuideEmphasis = styled.Text`
-  color: ${color.brand30};
 `;
 
 const Nicknames = styled.Text`
