@@ -5,6 +5,7 @@ import styled from 'styled-components/native';
 import {SccTouchableOpacity} from '@/components/SccTouchableOpacity';
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
+import {useMyNicknameFirst} from '@/hooks/useMyNicknameFirst';
 import BottomSheet from '@/modals/BottomSheet/BottomSheet';
 
 // Figma 322:8408 — 정복자 닉네임 바텀시트. 높이는 내용에 맞추고 최대 560(Figma), 넘치면 닉네임 문단만 스크롤.
@@ -17,6 +18,7 @@ export default function ConquerorNicknamesBottomSheet({
   nicknames: string[];
   onClose: () => void;
 }) {
+  const orderedNicknames = useMyNicknameFirst(nicknames);
   return (
     <BottomSheet isVisible={isVisible} onPressBackground={onClose}>
       <Sheet>
@@ -36,7 +38,7 @@ export default function ConquerorNicknamesBottomSheet({
           </SccTouchableOpacity>
         </TitleRow>
         <ScrollView style={{flexGrow: 0, flexShrink: 1}}>
-          <Body>{nicknames.join(' · ')}</Body>
+          <Body>{orderedNicknames.join(' · ')}</Body>
         </ScrollView>
       </Sheet>
     </BottomSheet>
