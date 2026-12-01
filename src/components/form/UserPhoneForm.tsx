@@ -190,7 +190,6 @@ export default function UserPhoneForm({
         const data = e.response?.data as ApiErrorResponse | undefined;
         if (
           data?.msg &&
-          data.code &&
           data.code !==
             ApiErrorResponseCodeEnum.PHONE_NUMBER_VERIFICATION_FAILED
         ) {
