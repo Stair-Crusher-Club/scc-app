@@ -2006,6 +2006,25 @@ export type CrusherClubQuestTypeDto = typeof CrusherClubQuestTypeDto[keyof typeo
 
 
 /**
+ * 장소 단위 지도 마커 아이콘(예: 올리브영 브랜드 핀). 이 장소가 마커가 지정된 정복 대상 장소 목록에 속하면 그 목록의 마커가 내려온다(여럿이면 가장 최근 목록). 값은 SVG 원문 문자열이며 앱이 그대로 네이티브 마커 렌더러에 넘긴다 (원격 URL 미지원). 없으면 null 이고 기본 카테고리 마커를 쓴다.
+ * @export
+ * @interface CustomMarkerIconDto
+ */
+export interface CustomMarkerIconDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof CustomMarkerIconDto
+     */
+    'defaultSvg': string;
+    /**
+     * 선택(포커스) 상태 마커. null 이면 defaultSvg 를 그대로 쓴다.
+     * @type {string}
+     * @memberof CustomMarkerIconDto
+     */
+    'focusedSvg'?: string | null;
+}
+/**
  * 
  * @export
  * @enum {string}
@@ -5337,6 +5356,12 @@ export interface PlaceListItem {
      * @memberof PlaceListItem
      */
     'placeListNameChips'?: Array<PlaceListNameChipDto>;
+    /**
+     * 
+     * @type {CustomMarkerIconDto}
+     * @memberof PlaceListItem
+     */
+    'customMarkerIcon'?: CustomMarkerIconDto;
 }
 /**
  * 저장리스트 이름칩. 검색 카드/PDP/상세화면에 공통으로 쓰이는 칩 하나의 표현.
@@ -7103,6 +7128,12 @@ export interface SearchPlacesByNaturalLanguageResultItemDto {
      * @memberof SearchPlacesByNaturalLanguageResultItemDto
      */
     'placeListNameChips'?: Array<PlaceListNameChipDto>;
+    /**
+     * 
+     * @type {CustomMarkerIconDto}
+     * @memberof SearchPlacesByNaturalLanguageResultItemDto
+     */
+    'customMarkerIcon'?: CustomMarkerIconDto;
 }
 /**
  * 
