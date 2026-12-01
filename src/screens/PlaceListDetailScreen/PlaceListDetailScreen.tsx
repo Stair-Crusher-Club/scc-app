@@ -15,6 +15,7 @@ import {BadgeShell, BadgeText} from '@/components/BadgeShell';
 import MissionCompletedOverlay from '@/components/MissionCompletedOverlay';
 import PlaceListNameChip from '@/components/PlaceListNameChip';
 import {ScreenLayout} from '@/components/ScreenLayout';
+import SccRemoteImage from '@/components/SccRemoteImage';
 import {SccTouchableOpacity} from '@/components/SccTouchableOpacity';
 import ItemMapView, {ItemMapViewHandle} from '@/components/maps/ItemMapView';
 import {MarkerItem, toPlaceMarkerItem} from '@/components/maps/MarkerItem';
@@ -45,6 +46,9 @@ import {useCheckAuth} from '@/utils/checkAuth';
 import GeolocationUtils from '@/utils/GeolocationUtils';
 
 import {placeListFilterAtom, placeListFilterModalStateAtom} from './atoms';
+import ConquerorsFoldingBox from './components/ConquerorsFoldingBox';
+import DistrictFilterChips from './components/DistrictFilterChips';
+import {isAddressInDistrict} from './districtFilter';
 
 const sccProfileAvatarImage = require('@/assets/img/img_scc_profile_avatar.png');
 
@@ -213,6 +217,36 @@ const PlaceListDetailScreen = ({
   const nameChip = data?.placeList?.nameChip;
   const owner = data?.placeList?.owner;
   const themes = data?.placeList?.themes ?? [];
+  const coverImageUrl = data?.placeList?.coverImageUrl;
+  const conquerors = data?.placeList?.conquerors;
+  const districtFilters = data?.placeList?.districtFilters ?? [];
+
+  // 지도뷰 자치구 칩 필터 (Figma 288:6887). null = 전체. 리스트뷰에는 적용하지 않는다.
+  const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
+  const [districtFilterHeight, setDistrictFilterHeight] = useState(0);
+  const filterByDistrict = useCallback(
+    (targets: PlaceMarkerItem[], district: string | null) =>
+      district == null
+        ? targets
+        : targets.filter(item =>
+            isAddressInDistrict(item.place.address, district),
+          ),
+    [],
+  );
+  const mapItems = useMemo(
+    () => filterByDistrict(items, selectedDistrict),
+    [filterByDistrict, items, selectedDistrict],
+  );
+  const handleSelectDistrict = useCallback(
+    (district: string | null) => {
+      setSelectedDistrict(district);
+      const next = filterByDistrict(items, district);
+      if (next.length > 0) {
+        mapRef.current?.fitToItems(next, 60);
+      }
+    },
+    [filterByDistrict, items],
+  );
 
   const handleItemPress = useCallback(
     (item: PlaceMarkerItem) => {
@@ -277,11 +311,55 @@ const PlaceListDetailScreen = ({
   // Card height from ItemMapList (242 + 28 = 270)
   const MAP_CARD_HEIGHT = 270;
   const floatingBottom =
-    insets.bottom + (items.length > 0 ? MAP_CARD_HEIGHT + 16 : 16);
+    insets.bottom + (mapItems.length > 0 ? MAP_CARD_HEIGHT + 16 : 16);
 
   const renderListItem = useCallback(
     ({item}: ListRenderItemInfo<ListSection>) => {
       if (item.type === 'header') {
+        const saveShareRow = (
+          <SaveShareRow>
+            <SaveButtonContainer
+              elementName="place_list_detail_save_button"
+              activeOpacity={0.8}
+              onPress={handleToggleSave}
+              $isSaved={isSaved}>
+              {isSaved ? (
+                <CheckColoredIcon width={20} height={20} />
+              ) : (
+                <BookmarkIcon viewBox="-2 -1 20 20" color={color.white} />
+              )}
+              <SaveButtonText $isSaved={isSaved}>
+                {isSaved ? '리스트 저장됨' : '리스트 저장하기'}
+              </SaveButtonText>
+            </SaveButtonContainer>
+            <ShareButtonContainer
+              elementName="place_list_detail_share_button"
+              activeOpacity={0.8}
+              onPress={handleShare}>
+              <ShareIcon width={24} height={24} color="#24262B" />
+            </ShareButtonContainer>
+          </SaveShareRow>
+        );
+        // 통이미지 모드 (Figma 284:6339): 작성자·개수·설명·칩 대신 통이미지 + 함께 정복한 사람들.
+        if (coverImageUrl) {
+          return (
+            <CoverHeaderSection>
+              {/* contain: Android Glide 는 into(ImageView) 시점의 뷰 크기로 centerCrop 을 구워 넣는다.
+                  원본 크기를 알기 전 래퍼가 임시 높이(실측 2214dp)로 깔린 채 로드되면 cover 는
+                  좌우가 잘린 비트맵을 그대로 확대해 쓴다. 자동 높이라 최종 비율은 원본과 같으므로
+                  contain 이어도 여백 없이 폭에 맞는다. */}
+              <SccRemoteImage
+                imageUrl={coverImageUrl}
+                priority="high"
+                resizeMode="contain"
+              />
+              {conquerors ? (
+                <ConquerorsFoldingBox conquerors={conquerors} />
+              ) : null}
+              <CoverSaveShareContainer>{saveShareRow}</CoverSaveShareContainer>
+            </CoverHeaderSection>
+          );
+        }
         const hasChips = nameChip != null || themes.length > 0;
         return (
           <HeaderSection>
@@ -332,28 +410,7 @@ const PlaceListDetailScreen = ({
                 </ChipRow>
               ) : null}
             </InfoBlock>
-            <SaveShareRow>
-              <SaveButtonContainer
-                elementName="place_list_detail_save_button"
-                activeOpacity={0.8}
-                onPress={handleToggleSave}
-                $isSaved={isSaved}>
-                {isSaved ? (
-                  <CheckColoredIcon width={20} height={20} />
-                ) : (
-                  <BookmarkIcon viewBox="-2 -1 20 20" color={color.white} />
-                )}
-                <SaveButtonText $isSaved={isSaved}>
-                  {isSaved ? '리스트 저장됨' : '리스트 저장하기'}
-                </SaveButtonText>
-              </SaveButtonContainer>
-              <ShareButtonContainer
-                elementName="place_list_detail_share_button"
-                activeOpacity={0.8}
-                onPress={handleShare}>
-                <ShareIcon width={24} height={24} color="#24262B" />
-              </ShareButtonContainer>
-            </SaveShareRow>
+            {saveShareRow}
           </HeaderSection>
         );
       }
@@ -383,6 +440,9 @@ const PlaceListDetailScreen = ({
       );
     },
     [
+      coverImageUrl,
+      conquerors,
+      owner,
       description,
       isSaved,
       placeCount,
@@ -428,7 +488,7 @@ const PlaceListDetailScreen = ({
               pointerEvents={viewMode === 'list' ? 'none' : 'auto'}>
               <ItemMapView
                 ref={mapRef}
-                items={items}
+                items={mapItems}
                 ItemCard={PlaceListItemCard}
                 isRefreshVisible={false}
                 onRefresh={() => {}}
@@ -457,6 +517,16 @@ const PlaceListDetailScreen = ({
               <>
                 <LogParamsProvider params={{viewMode: 'map'}}>
                   <MapFilterOverlay>
+                    {districtFilters.length > 0 ? (
+                      <DistrictFilterChips
+                        districts={districtFilters}
+                        selected={selectedDistrict}
+                        onSelect={handleSelectDistrict}
+                        onLayout={e =>
+                          setDistrictFilterHeight(e.nativeEvent.layout.height)
+                        }
+                      />
+                    ) : null}
                     <FilterBar
                       mode="map"
                       filters={filters}
@@ -464,7 +534,13 @@ const PlaceListDetailScreen = ({
                     />
                   </MapFilterOverlay>
                 </LogParamsProvider>
-                <MapRightFloatingContainer>
+                {/* 자치구 칩 영역만큼 내려 필터와 겹치지 않게 한다. */}
+                <MapRightFloatingContainer
+                  style={{
+                    top:
+                      MAP_RIGHT_FLOATING_TOP +
+                      (districtFilters.length > 0 ? districtFilterHeight : 0),
+                  }}>
                   <FloatingCircleButton
                     elementName="place_list_detail_map_save"
                     activeOpacity={0.8}
@@ -546,6 +622,15 @@ const HeaderSection = styled.View`
   padding-bottom: 20px;
   flex-direction: column;
   gap: 20px;
+`;
+
+const CoverHeaderSection = styled.View`
+  background-color: ${color.white};
+`;
+
+const CoverSaveShareContainer = styled.View`
+  padding: 16px 20px 20px 20px;
+  background-color: ${color.white};
 `;
 
 const InfoBlock = styled.View`
@@ -682,9 +767,10 @@ const MapFilterOverlay = styled.View`
   elevation: 10;
 `;
 
+const MAP_RIGHT_FLOATING_TOP = 60;
+
 const MapRightFloatingContainer = styled.View`
   position: absolute;
-  top: 60px;
   right: 16px;
   gap: 8px;
   z-index: 20;

@@ -6,6 +6,7 @@ import styled from 'styled-components/native';
 
 import Tooltip from '@/components/Tooltip';
 import {SccPressable} from '@/components/SccPressable';
+import SccRemoteImage from '@/components/SccRemoteImage';
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import {HomeQuickActionChallengeDto} from '@/generated-sources/openapi';
@@ -106,6 +107,29 @@ export default function QuickMenuSection({
     navigation.navigate('SearchUnconqueredPlaces', {});
   };
 
+  const isChallengeConquered =
+    challenge != null &&
+    challenge.goal > 0 &&
+    challenge.contributionsCount >= challenge.goal;
+  const challengeCardHeader = challenge && (
+    <ChallengeCardHeader>
+      <ChallengeCardTitle numberOfLines={2}>
+        {isChallengeConquered
+          ? `${challenge.displayName} 정복완료!`
+          : `${challenge.displayName} 정복하기`}
+      </ChallengeCardTitle>
+      {/* 정복 완료 카드는 카운트를 숨긴다 (Figma 417:8447). */}
+      {isChallengeConquered ? null : (
+        <ChallengeCardCount>
+          <ChallengeCardCountNumber>
+            {challenge.contributionsCount}
+          </ChallengeCardCountNumber>
+          <ChallengeCardCountGoal>{` /${challenge.goal} 곳`}</ChallengeCardCountGoal>
+        </ChallengeCardCount>
+      )}
+    </ChallengeCardHeader>
+  );
+
   return (
     <LogParamsProvider params={{displaySectionName: 'quick_menu_section'}}>
       <Container>
@@ -175,31 +199,54 @@ export default function QuickMenuSection({
                 offset={-12}
               />
             )}
-            <SccPressable
-              elementName="home_v2_ctpl_challenge_card"
-              onPress={() => goToChallengeMap(challenge.challengeId)}>
-              <ChallengeCard>
-                <ChallengeCardHeader>
-                  <ChallengeCardTitle numberOfLines={2}>
-                    {`${challenge.displayName} 정복하기`}
-                  </ChallengeCardTitle>
-                  <ChallengeCardCount>
-                    <ChallengeCardCountNumber>
-                      {challenge.contributionsCount}
-                    </ChallengeCardCountNumber>
-                    <ChallengeCardCountGoal>
-                      {` /${challenge.goal} 곳`}
-                    </ChallengeCardCountGoal>
-                  </ChallengeCardCount>
-                </ChallengeCardHeader>
-                <ChallengeProgressBar
-                  size="home"
-                  contributionsCount={challenge.contributionsCount}
-                  goal={challenge.goal}
-                  milestones={challenge.milestones}
+            {isChallengeConquered && challenge.completedCardImageUrl ? (
+              // 운영이 올린 정복 완료 카드 통이미지(모서리 투명) — 카드 전체가 탭 영역.
+              <SccPressable
+                elementName="home_v2_ctpl_challenge_conquest_complete_card"
+                accessibilityRole="button"
+                accessibilityLabel={`${challenge.displayName} 정복완료! 확인하기`}
+                onPress={() =>
+                  navigation.navigate('ChallengeConquestComplete', {
+                    challengeId: challenge.challengeId,
+                  })
+                }>
+                {/* contain: Glide centerCrop 함정 회피. 배경 null: 투명 모서리에 회색이 비치지 않게. */}
+                <SccRemoteImage
+                  imageUrl={challenge.completedCardImageUrl}
+                  resizeMode="contain"
+                  wrapperBackgroundColor={null}
                 />
+              </SccPressable>
+            ) : isChallengeConquered ? (
+              <ChallengeCard>
+                {challengeCardHeader}
+                <SccPressable
+                  elementName="home_v2_ctpl_challenge_conquest_complete_button"
+                  onPress={() =>
+                    navigation.navigate('ChallengeConquestComplete', {
+                      challengeId: challenge.challengeId,
+                    })
+                  }>
+                  <ConfirmButton>
+                    <ConfirmButtonText>확인하기</ConfirmButtonText>
+                  </ConfirmButton>
+                </SccPressable>
               </ChallengeCard>
-            </SccPressable>
+            ) : (
+              <SccPressable
+                elementName="home_v2_ctpl_challenge_card"
+                onPress={() => goToChallengeMap(challenge.challengeId)}>
+                <ChallengeCard>
+                  {challengeCardHeader}
+                  <ChallengeProgressBar
+                    size="home"
+                    contributionsCount={challenge.contributionsCount}
+                    goal={challenge.goal}
+                    milestones={challenge.milestones}
+                  />
+                </ChallengeCard>
+              </SccPressable>
+            )}
           </View>
         )}
       </Container>
@@ -259,6 +306,23 @@ const ChallengeCardCountGoal = styled.Text`
   font-family: ${font.pretendardMedium};
   line-height: 22px;
   letter-spacing: -0.3px;
+`;
+
+// Figma 281:5945: 진행 바 자리의 전폭 [확인하기] 버튼. 카드 세로 gap 12 = ChallengeCard gap 4 + margin 8.
+const ConfirmButton = styled.View`
+  height: 40px;
+  margin-top: 8px;
+  border-radius: 10px;
+  background-color: ${color.brand40};
+  align-items: center;
+  justify-content: center;
+`;
+
+const ConfirmButtonText = styled.Text`
+  color: ${color.white};
+  font-size: 15px;
+  font-family: ${font.pretendardSemibold};
+  line-height: 17.9px;
 `;
 
 const BaseActionCard = styled.View`

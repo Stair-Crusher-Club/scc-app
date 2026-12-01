@@ -6,7 +6,11 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {getMarkerSvg, MarkerColors} from '@/assets/markers';
 import ItemMapView, {ItemMapViewHandle} from '@/components/maps/ItemMapView';
-import {MarkerItem, toPlaceMarkerItem} from '@/components/maps/MarkerItem';
+import {
+  MarkerItem,
+  MarkerLevel,
+  toPlaceMarkerItem,
+} from '@/components/maps/MarkerItem';
 import {Region, shouldRefitCamera} from '@/components/maps/Types';
 import {ScreenLayout} from '@/components/ScreenLayout';
 import FilterBar from '@/components/placeList/FilterBar';
@@ -28,6 +32,8 @@ import SearchNoResult from '@/screens/SearchScreen/components/SearchNoResult';
 import {cn} from '@/utils/cn';
 import GeolocationUtils from '@/utils/GeolocationUtils';
 import ToastUtils from '@/utils/ToastUtils';
+
+import {recolorBrandMarkerSvg} from './brandMarkerSvg';
 
 export interface ChallengeConquerTargetPlacesScreenParams {
   challengeId: string;
@@ -145,22 +151,47 @@ export default function ChallengeConquerTargetPlacesScreen({
   }, [data?.items, filters.isRegistered]);
   // effect 밖(카메라 idle 콜백)에서도 항상 최신 items 로 fit 할 수 있도록 ref 로 미러링.
   itemsRef.current = items;
-  // 정복(등록)된 장소만 브랜드 SVG 핀. 미등록은 실제 접근성 점수가 있어도
-  // 항상 회색 점 마커로 고정한다(iconColor 도 강제) — Figma 166:7080.
+  // 정복(등록)된 장소만 브랜드 SVG 핀 — 핀 몸통은 다른 핀처럼 접근레벨 색, 로고는 그대로.
+  // 미등록은 실제 접근성 점수가 있어도 항상 회색 점 마커로 고정한다(iconColor 도 강제) — Figma 166:7080.
+  // 레벨(최대 8종)별로 한 번만 치환해 둔다 — 마커 수백 개 × 렌더마다 SVG 문자열 치환을 하지 않게.
+  const brandMarkerSvgByLevel = useMemo(() => {
+    const markerIcon = data?.markerIcon;
+    if (!markerIcon) {
+      return null;
+    }
+    const cache = new Map<
+      MarkerLevel,
+      {defaultSvg: string; focusedSvg?: string}
+    >();
+    return (level: MarkerLevel) => {
+      const cached = cache.get(level);
+      if (cached) {
+        return cached;
+      }
+      const levelColor = MarkerColors[level];
+      const svgs = {
+        defaultSvg: recolorBrandMarkerSvg(markerIcon.defaultSvg, levelColor),
+        focusedSvg: markerIcon.focusedSvg
+          ? recolorBrandMarkerSvg(markerIcon.focusedSvg, levelColor)
+          : undefined,
+      };
+      cache.set(level, svgs);
+      return svgs;
+    };
+  }, [data?.markerIcon]);
   const markerIconOverride = useCallback(
-    (item: PlaceMarkerItem) =>
-      data?.markerIcon && item.hasPlaceAccessibility
-        ? {
-            defaultSvg: data.markerIcon.defaultSvg,
-            focusedSvg: data.markerIcon.focusedSvg ?? undefined,
-          }
-        : {
-            // getMarkerSvg('default', false, false)는 markers.ts 스위치의 'default'
-            // 케이스로 항상 값을 반환하지만 시그니처상 undefined 가능이라 가드로 폴백.
-            defaultSvg: getMarkerSvg('default', false, false) ?? '',
-            iconColor: MarkerColors.none,
-          },
-    [data?.markerIcon],
+    (item: PlaceMarkerItem) => {
+      if (brandMarkerSvgByLevel && item.hasPlaceAccessibility) {
+        return brandMarkerSvgByLevel(item.markerIcon?.level ?? 'none');
+      }
+      return {
+        // getMarkerSvg('default', false, false)는 markers.ts 스위치의 'default'
+        // 케이스로 항상 값을 반환하지만 시그니처상 undefined 가능이라 가드로 폴백.
+        defaultSvg: getMarkerSvg('default', false, false) ?? '',
+        iconColor: MarkerColors.none,
+      };
+    },
+    [brandMarkerSvgByLevel],
   );
 
   // needsFitRef 가 걸려 있고 지도가 준비된 상태일 때만 실제로 fit을 실행한다.
