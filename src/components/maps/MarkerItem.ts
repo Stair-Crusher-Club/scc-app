@@ -12,6 +12,11 @@ export type MarkerItem = {
   displayName: string;
   location?: {lat: number; lng: number};
   hasReview?: boolean;
+  /**
+   * 접근성 등록된 장소의 브랜드 핀 SVG(서버 customMarkerIcon 원문). 지도가 레벨 색으로 몸통을 치환해 그린다.
+   * 미등록 브랜드 장소는 이 값 없이 markerIcon 을 회색 점(default/none)으로 둔다.
+   */
+  brandMarkerIcon?: {defaultSvg: string; focusedSvg?: string | null};
 };
 
 export type MarkerIcon =
@@ -54,9 +59,18 @@ export function toPlaceMarkerItem(
       })()
     : undefined;
 
+  // 브랜드(customMarkerIcon) 장소: 등록이면 브랜드 핀(레벨 색), 미등록이면 회색 점 — 정복 지도와 같은 A안.
+  const customMarkerIcon = item.customMarkerIcon;
+  const isUnregisteredBrandPlace =
+    customMarkerIcon != null && !item.hasPlaceAccessibility;
+
   return {
     ...item,
     id: item.place.id,
+    brandMarkerIcon:
+      customMarkerIcon != null && item.hasPlaceAccessibility
+        ? customMarkerIcon
+        : undefined,
     location: item.place.location,
     displayName: item.place.name,
     hasReview:
@@ -64,47 +78,50 @@ export function toPlaceMarkerItem(
         ? item.accessibilityInfo.reviewCount > 0
         : false,
     markerIcon: {
-      icon:
-        bbucleIcon ??
-        match<string | undefined, MarkerIcon>(item.place.category)
-          .with('RESTAURANT', () => 'rest')
-          .with('CAFE', () => 'cafe')
-          .with('CONVENIENCE_STORE', () => 'conv')
-          .with('PHARMACY', () => 'phar')
-          .with('HOSPITAL', () => 'hos')
-          .otherwise(() => 'default'),
-      level: bbucleIcon
+      icon: isUnregisteredBrandPlace
+        ? 'default'
+        : (bbucleIcon ??
+          match<string | undefined, MarkerIcon>(item.place.category)
+            .with('RESTAURANT', () => 'rest')
+            .with('CAFE', () => 'cafe')
+            .with('CONVENIENCE_STORE', () => 'conv')
+            .with('PHARMACY', () => 'phar')
+            .with('HOSPITAL', () => 'hos')
+            .otherwise(() => 'default')),
+      level: isUnregisteredBrandPlace
         ? 'none'
-        : match<number | undefined | 'processing', MarkerLevel>(
-            getPlaceAccessibilityScore({
-              score: item.accessibilityInfo?.accessibilityScore,
-              hasPlaceAccessibility: item.hasPlaceAccessibility,
-              hasBuildingAccessibility: item.hasBuildingAccessibility,
-            }),
-          )
-            .with('processing', () => 'progress')
-            .with(undefined, () => 'none')
-            .when(
-              score => score <= 0,
-              () => '0',
+        : bbucleIcon
+          ? 'none'
+          : match<number | undefined | 'processing', MarkerLevel>(
+              getPlaceAccessibilityScore({
+                score: item.accessibilityInfo?.accessibilityScore,
+                hasPlaceAccessibility: item.hasPlaceAccessibility,
+                hasBuildingAccessibility: item.hasBuildingAccessibility,
+              }),
             )
-            .when(
-              score => score <= 1,
-              () => '1',
-            )
-            .when(
-              score => score <= 2,
-              () => '2',
-            )
-            .when(
-              score => score <= 3,
-              () => '3',
-            )
-            .when(
-              score => score <= 4,
-              () => '4',
-            )
-            .otherwise(() => '5'),
+              .with('processing', () => 'progress')
+              .with(undefined, () => 'none')
+              .when(
+                score => score <= 0,
+                () => '0',
+              )
+              .when(
+                score => score <= 1,
+                () => '1',
+              )
+              .when(
+                score => score <= 2,
+                () => '2',
+              )
+              .when(
+                score => score <= 3,
+                () => '3',
+              )
+              .when(
+                score => score <= 4,
+                () => '4',
+              )
+              .otherwise(() => '5'),
     },
   };
 }

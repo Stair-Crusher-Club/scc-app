@@ -7,6 +7,7 @@ import {getMarkerSvg, MarkerColors, ToiletMarkerColor} from '@/assets/markers';
 import {currentLocationAtom} from '@/atoms/Location.ts';
 import {useDevTool} from '@/components/DevTool/useDevTool';
 import MapViewComponent, {MapViewHandle} from '@/components/maps/MapView';
+import {getLevelColoredBrandMarkerSvg} from '@/components/maps/brandMarkerSvg';
 import {MarkerItem} from '@/components/maps/MarkerItem.ts';
 import {
   getRegionCorners,
@@ -54,7 +55,7 @@ const SeoulStation = {
 
 const DefaultRegion: Region = getRegion(SeoulStation);
 
-/** 서버가 내려준 정복 대상 장소 목록(CTPL) 전용 브랜드 마커. 값은 SVG 원문 문자열. */
+/** 화면이 아이템별로 덮어쓰는 마커(SVG 원문 문자열). */
 export type MarkerIconOverride = {
   defaultSvg: string;
   focusedSvg?: string;
@@ -64,6 +65,23 @@ export type MarkerIconOverride = {
    */
   iconColor?: string;
 };
+
+// 접근성 등록된 브랜드 장소(toPlaceMarkerItem 이 brandMarkerIcon 을 채움): 핀 몸통을 레벨 색으로 치환한 SVG.
+function brandMarkerIconOverride(
+  item: MarkerItem,
+): MarkerIconOverride | undefined {
+  const brand = item.brandMarkerIcon;
+  if (!brand) {
+    return undefined;
+  }
+  const levelColor = MarkerColors[item.markerIcon?.level ?? 'none'];
+  return {
+    defaultSvg: getLevelColoredBrandMarkerSvg(brand.defaultSvg, levelColor),
+    focusedSvg: brand.focusedSvg
+      ? getLevelColoredBrandMarkerSvg(brand.focusedSvg, levelColor)
+      : undefined,
+  };
+}
 
 export default function ItemMap<T extends MarkerItem>({
   items,
@@ -103,8 +121,8 @@ export default function ItemMap<T extends MarkerItem>({
     | 'topCenter';
   /**
    * 지정하면 아이템별로 반환값을 판정해 `items` 마커의 iconResource 를 이 SVG 로
-   * 덮어쓴다(CTPL 브랜드 핀). 아이템에 대해 undefined 를 반환하면 그 아이템은
-   * 기존 getMarkerSvg 로 폴백한다 — 브랜드 핀은 조건에 맞는 아이템에만 적용된다.
+   * 덮어쓴다(화면 전용 규칙). 아이템에 대해 undefined 를 반환하면 그 아이템은
+   * 공통 규칙(브랜드 핀 brandMarkerIcon → 없으면 getMarkerSvg)으로 폴백한다.
    * iconColor 는 그대로 item.markerIcon.level 기준으로 계산한다 — 네이티브가 SVG
    * 안의 플레이스홀더 색(#9A9B9F)을 iconColor 로 치환하므로 정복/미정복 대비가
    * 그대로 따라온다. overlayMarkers(화장실 레이어)에는 적용하지 않는다.
@@ -174,7 +192,8 @@ export default function ItemMap<T extends MarkerItem>({
 
   const nativeMarkerItems = items.map<NativeMarkerItem>((item, index) => {
     const isSelected = item.id === selectedItemId;
-    const iconOverride = markerIconOverride?.(item);
+    const iconOverride =
+      markerIconOverride?.(item) ?? brandMarkerIconOverride(item);
     return {
       id: item.id,
       position: {
