@@ -1,12 +1,12 @@
 import {floor} from 'lodash';
 import {Platform} from 'react-native';
-import {
-  Image as ImageCompressor,
-  UploadType,
-  backgroundUpload,
-} from 'react-native-compressor';
+import {Image as ImageCompressor, getFileSize} from 'react-native-compressor';
 
-import {DefaultApi, ImageUploadPurpose} from '@/generated-sources/openapi';
+import {
+  DefaultApi,
+  ImageUploadFormDto,
+  ImageUploadPurpose,
+} from '@/generated-sources/openapi';
 import Logger from '@/logging/Logger';
 import ImageFile from '@/models/ImageFile';
 
@@ -20,8 +20,11 @@ const HEARTBEAT_INTERVAL_MS = 1_000;
 const PRESIGNED_URL_TIMEOUT_MS = 15_000;
 // 성공한 압축은 최근 90일 2.6만 장 중 최대 2.4초(p99.9 0.7초) — 그보다 오래면 느린 게 아니라 멈춘 것.
 const COMPRESS_TIMEOUT_MS = 5_000;
-// 웹(uploadToPresignedUrl)만 파일을 JS 로 읽는다 — 앱은 네이티브가 파일에서 바로 올린다
+// 웹만 파일을 JS 로 읽는다 — 앱은 RN 네트워킹이 파일에서 바로 올린다
 const READ_FILE_TIMEOUT_MS = 15_000;
+// S3 POST policy 상한(서버 S3PresignedPost.MAX_UPLOAD_BYTES)과 같다. 강제는 S3 가 하고 여기는 미리 안내하는 용도.
+export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
+const FILE_SIZE_TIMEOUT_MS = 3_000;
 
 type UploadStep =
   | 'presigned_url'
@@ -168,26 +171,96 @@ class UploadHttpError extends Error {
   }
 }
 
-/** presigned URL에 이미지 업로드 (웹 전용) — XMLHttpRequest 사용으로 progress 지원 */
-async function uploadToPresignedUrl(
-  presignedUrl: string,
+/** 30MB 초과 — S3 가 거부하는 크기. 재시도하지 않고 사용자에게 줄여 달라고 안내한다. */
+export class UploadTooLargeError extends UploadHttpError {
+  constructor(sizeBytes?: number) {
+    super(
+      `Image is larger than ${MAX_UPLOAD_BYTES} bytes` +
+        (sizeBytes !== undefined ? ` (size=${sizeBytes})` : ''),
+      413,
+    );
+    this.name = 'UploadTooLargeError';
+  }
+}
+
+/** 로컬 파일 크기(byte). 못 재면(네이티브 실패·멈춤) undefined — 그때는 S3 가 거른다. */
+async function localFileSize(
+  uri: string,
+  signal?: AbortSignal,
+): Promise<number | undefined> {
+  try {
+    const size = Number(
+      await guard(
+        () => getFileSize(uri),
+        'read_file',
+        FILE_SIZE_TIMEOUT_MS,
+        signal,
+      ),
+    );
+    return Number.isFinite(size) && size > 0 ? size : undefined;
+  } catch (error) {
+    if (error instanceof UploadCancelledError) {
+      throw error;
+    }
+    return undefined;
+  }
+}
+
+/**
+ * S3 presigned POST(v2) 폼으로 이미지를 올린다. 크기(30MB)·Content-Type·key 는 S3 가 policy 로 강제한다.
+ * 앱은 파일을 JS 로 읽지 않는다 — RN 네트워킹(iOS NSURLSession·Android OkHttp)이 `{uri}` 파트를 파일에서 직접 읽는다.
+ * (fetch(file://) 는 응답을 setTimeout(0) 뒤에 넘겨서 iOS 에서 JS 타이머가 멈추면 끝나지 않았다 — 그래서 XHR 을 쓴다.)
+ * react-native-compressor backgroundUpload 의 multipart 는 iOS 에서 파일을 필드보다 먼저 써서 S3 POST 에 못 쓴다.
+ */
+async function uploadToForm(
+  form: ImageUploadFormDto,
   imageFileUrl: string,
   onProgress?: (loaded: number, total: number) => void,
   signal?: AbortSignal,
   onStep?: (step: UploadStep) => void,
 ): Promise<UploadImageResult> {
-  const url = new URL(presignedUrl);
-  onStep?.('read_file');
-  const imageBody = await guard(
-    s =>
-      // RN 타입 선언의 AbortSignal 이 DOM lib 것과 달라 캐스트한다 — 런타임은 같은 폴리필 객체다.
-      fetch(imageFileUrl, {signal: s as RequestInit['signal']}).then(resp =>
-        resp.blob(),
-      ),
-    'read_file',
-    READ_FILE_TIMEOUT_MS,
-    signal,
+  const body = new FormData();
+  Object.entries(form.fields).forEach(([name, value]) =>
+    body.append(name, value),
   );
+  let size = 0;
+  let debugInfo: ImageDebugInfo = {};
+  if (Platform.OS === 'web') {
+    onStep?.('read_file');
+    const blob = await guard(
+      s =>
+        // RN 타입 선언의 AbortSignal 이 DOM lib 것과 달라 캐스트한다 — 런타임은 같은 폴리필 객체다.
+        fetch(imageFileUrl, {signal: s as RequestInit['signal']}).then(resp =>
+          resp.blob(),
+        ),
+      'read_file',
+      READ_FILE_TIMEOUT_MS,
+      signal,
+    );
+    size = blob.size;
+    debugInfo = {
+      imageMime: blob.type,
+      imageSizeMb: floor(blob.size / (1024 * 1024), 3),
+    };
+    if (size > MAX_UPLOAD_BYTES) {
+      throw attachDebugInfo(new UploadTooLargeError(size), debugInfo);
+    }
+    body.append('file', blob);
+  } else {
+    const knownSize = await localFileSize(imageFileUrl, signal);
+    if (knownSize !== undefined && knownSize > MAX_UPLOAD_BYTES) {
+      throw new UploadTooLargeError(knownSize);
+    }
+    size = knownSize ?? 0;
+    body.append('file', {
+      uri: /^[a-z]+:\/\//i.test(imageFileUrl)
+        ? imageFileUrl
+        : `file://${imageFileUrl}`,
+      type: form.fields['Content-Type'] ?? 'image/jpeg',
+      name: form.fields.key ?? 'image.jpg',
+    } as unknown as Blob);
+  }
+  // 'file' 은 반드시 마지막 필드 — S3 는 file 뒤의 필드를 무시한다.
 
   return new Promise<UploadImageResult>((resolve, reject) => {
     if (signal?.aborted) {
@@ -209,26 +282,24 @@ async function uploadToPresignedUrl(
 
     xhr.upload.onprogress = (e: ProgressEvent) => {
       if (e.lengthComputable) {
+        size = size || e.total;
         onProgress?.(e.loaded, e.total);
       }
     };
 
-    const debugInfo: ImageDebugInfo = {
-      imageMime: imageBody.type,
-      imageSizeMb: floor(imageBody.size / (1024 * 1024), 3),
-    };
-
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
-        resolve({
-          url: url.protocol + '//' + url.host + url.pathname,
-          size: imageBody.size,
-        });
+        resolve({url: form.imageUrl, size});
+      } else if (
+        xhr.status === 400 &&
+        xhr.responseText.includes('EntityTooLarge')
+      ) {
+        reject(attachDebugInfo(new UploadTooLargeError(), debugInfo));
       } else {
         reject(
           attachDebugInfo(
             new UploadHttpError(
-              `Upload image to ${url.href} is failed. cause: ${xhr.responseText}`,
+              `Upload image to ${form.url} failed with HTTP ${xhr.status}. cause: ${xhr.responseText}`,
               xhr.status,
             ),
             debugInfo,
@@ -256,102 +327,35 @@ async function uploadToPresignedUrl(
       );
     };
 
-    xhr.open('PUT', url.href);
-    xhr.setRequestHeader('content-type', imageBody.type);
-    xhr.setRequestHeader('x-amz-acl', 'public-read');
+    xhr.open('POST', form.url);
     onStep?.('s3_upload');
-    xhr.send(imageBody);
+    xhr.send(body);
   });
 }
 
-/**
- * 앱(iOS URLSession·Android OkHttp)이 파일에서 바로 S3 로 올린다 — 파일을 JS Blob 으로 읽어 오지 않는다.
- * fetch(file://) 는 응답을 setTimeout(0) 뒤에 넘겨서, iOS 에서 JS 타이머가 멈추면 파일을 다 읽고도
- * 영원히 끝나지 않았다(read_file 멈춤, 2주 21명). 완료·진행률이 네이티브 이벤트로 와서 타이머와 무관하다.
- */
-async function uploadFileToPresignedUrl(
-  presignedUrl: string,
+/** 1회 재시도 포함 업로드 (사용자 취소·용량 초과는 재시도하지 않는다) */
+async function uploadToFormWithRetry(
+  form: ImageUploadFormDto,
   imageFileUrl: string,
   onProgress?: (loaded: number, total: number) => void,
   signal?: AbortSignal,
   onStep?: (step: UploadStep) => void,
 ): Promise<UploadImageResult> {
-  const url = new URL(presignedUrl);
-  let size = 0;
-  onStep?.('s3_upload');
-  const response: {status: number} = await guard(
-    s =>
-      backgroundUpload(
-        presignedUrl,
-        // iOS 네이티브는 경로를 file URL 로 다시 감싸서 'file://' 가 붙어 있으면 깨진다 (Android 는 래퍼가 뗀다)
-        imageFileUrl.replace(/^file:\/\//, ''),
-        {
-          httpMethod: 'PUT',
-          uploadType: UploadType.BINARY_CONTENT,
-          mimeType: 'image/jpeg',
-          // presigned URL 서명에 들어간 값과 같아야 한다 — 서버가 jpeg·public-read 로 서명한다
-          headers: {'content-type': 'image/jpeg', 'x-amz-acl': 'public-read'},
-        },
-        (written, total) => {
-          size = total;
-          onProgress?.(written, total);
-        },
-        s,
-      ).catch((error: unknown) => {
-        // 연결 실패·파일 없음 등 네이티브 거절 — XHR onerror 와 같은 network 로 분류되게 한다
-        throw new TypeError(
-          `Network request failed: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }),
-    's3_upload',
-    UPLOAD_TIMEOUT_MS,
-    signal,
-  );
-  // 네이티브는 4xx/5xx 도 resolve 로 돌려준다
-  if (response.status < 200 || response.status >= 300) {
-    throw new UploadHttpError(
-      `Upload image to ${url.origin}${url.pathname} failed with HTTP ${response.status}`,
-      response.status,
-    );
-  }
-  return {url: url.protocol + '//' + url.host + url.pathname, size};
-}
-
-/** 1회 재시도 포함 업로드 (사용자 취소는 재시도하지 않는다) */
-async function uploadToPresignedUrlWithRetry(
-  presignedUrl: string,
-  imageFileUrl: string,
-  onProgress?: (loaded: number, total: number) => void,
-  signal?: AbortSignal,
-  onStep?: (step: UploadStep) => void,
-): Promise<UploadImageResult> {
-  // 웹은 react-native-compressor 가 없다(webpack alias false) — 브라우저 fetch·XHR 로 올린다
-  const uploadOnce =
-    Platform.OS === 'web' ? uploadToPresignedUrl : uploadFileToPresignedUrl;
   for (const retryDelay of UPLOAD_RETRY_DELAYS_MS) {
     try {
-      return await uploadOnce(
-        presignedUrl,
-        imageFileUrl,
-        onProgress,
-        signal,
-        onStep,
-      );
+      return await uploadToForm(form, imageFileUrl, onProgress, signal, onStep);
     } catch (error) {
-      if (error instanceof UploadCancelledError) {
+      if (
+        error instanceof UploadCancelledError ||
+        error instanceof UploadTooLargeError
+      ) {
         throw error;
       }
       onStep?.('retry_wait');
       await delay(retryDelay);
     }
   }
-  return await uploadOnce(
-    presignedUrl,
-    imageFileUrl,
-    onProgress,
-    signal,
-    onStep,
-  );
+  return await uploadToForm(form, imageFileUrl, onProgress, signal, onStep);
 }
 
 const ImageFileUtils = {
@@ -365,23 +369,23 @@ const ImageFileUtils = {
   filepathFromImageFile(imageFile: ImageFile): string {
     return this.filepath(imageFile.uri);
   },
-  /** 웹용: presigned URL 발급 + 업로드를 한 번에 처리 */
+  /** 웹용: 업로드 폼 발급 + 업로드를 한 번에 처리 */
   async uploadWebImage(
     api: DefaultApi,
     imageUrl: string,
-    filenameExtension: 'jpeg' | 'png' | 'gif' = 'jpeg',
+    filenameExtension: 'jpeg' | 'png' = 'jpeg',
   ): Promise<string> {
-    const presignedResponse = await api.getImageUploadUrlsPost({
+    const response = await api.getImageUploadUrlsV2Post({
       count: 1,
       filenameExtension,
     });
 
-    const presignedUrlData = presignedResponse.data[0];
-    if (!presignedUrlData) {
-      throw new Error('Presigned URL 획득 실패');
+    const form = response.data[0];
+    if (!form) {
+      throw new Error('업로드 폼 획득 실패');
     }
 
-    const result = await uploadToPresignedUrl(presignedUrlData.url, imageUrl);
+    const result = await uploadToForm(form, imageUrl);
     return result.url;
   },
   /**
@@ -489,10 +493,10 @@ const ImageFileUtils = {
 
     let durationOfUploadImages: Record<string, number> = {};
     try {
-      const uploadUrls = await guard(
+      const uploadForms = await guard(
         s =>
           api
-            .getImageUploadUrlsPost(
+            .getImageUploadUrlsV2Post(
               {
                 count: images.length,
                 filenameExtension: 'jpeg',
@@ -500,7 +504,7 @@ const ImageFileUtils = {
               },
               {signal: s},
             )
-            .then(res => res.data.map(data => data.url)),
+            .then(res => res.data),
         'presigned_url',
         PRESIGNED_URL_TIMEOUT_MS,
         signal,
@@ -511,8 +515,8 @@ const ImageFileUtils = {
 
       for (index = 0; index < images.length; index++) {
         const image = images[index];
-        const url = uploadUrls[index];
-        if (url === undefined) {
+        const form = uploadForms[index];
+        if (form === undefined) {
           throw new Error('There are not enough urls.');
         }
         const startTimeOfImageUpload = Date.now();
@@ -578,8 +582,8 @@ const ImageFileUtils = {
           imageSizeMb: 0,
         });
         const startUpload = Date.now();
-        const result = await uploadToPresignedUrlWithRetry(
-          url,
+        const result = await uploadToFormWithRetry(
+          form,
           compressedUri,
           (loaded, total) => {
             onS3Progress(loaded, total);
