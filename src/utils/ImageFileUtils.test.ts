@@ -115,6 +115,18 @@ afterEach(() => {
 });
 
 describe('ImageFileUtils.uploadImages 멈춤 대응', () => {
+  it('사진 0장이면 서버에 presigned 요청을 보내지 않고 빈 목록을 돌려준다', async () => {
+    const getUrls = jest.fn(() => Promise.resolve({data: []}));
+    const zeroApi = {
+      getImageUploadUrlsV2Post: getUrls,
+    } as unknown as DefaultApi;
+
+    await expect(ImageFileUtils.uploadImages(zeroApi, [])).resolves.toEqual([]);
+    expect(getUrls).not.toHaveBeenCalled();
+    expect(mockSend).not.toHaveBeenCalled();
+    expect(Logger.logUploadImageFailed).not.toHaveBeenCalled();
+  });
+
   it('압축이 멈추면 5초 뒤 원본으로 올리고, 멈춤을 Crashlytics 에 보고한다', async () => {
     const result = ImageFileUtils.uploadImages(api, images);
     await jest.advanceTimersByTimeAsync(5_000);

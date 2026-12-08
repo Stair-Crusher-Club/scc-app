@@ -399,6 +399,10 @@ const ImageFileUtils = {
     onProgress?: (progress: UploadProgress) => void,
     signal?: AbortSignal,
   ) {
+    // 0장이면 서버를 부르지 않는다 — v2 는 count 1..10 만 받아 400 을 돌려줬다(건물 폼 엘리베이터 사진 없음)
+    if (images.length === 0) {
+      return [];
+    }
     const startTimeOfTotal = Date.now();
     // 실패·취소 시 "어디서 멈췄나" 보고용
     let step: UploadStep = 'presigned_url';
