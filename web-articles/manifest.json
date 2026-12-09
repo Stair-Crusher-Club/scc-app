@@ -868,10 +868,10 @@
     "slug": "december-concert-venues-wheelchair-2026",
     "title": "12월 콘서트 한눈에 보기! 공연 일정부터 휠체어 접근성까지 👀",
     "summary": "2026년 12월·2027년 1월 콘서트 일정과 예매 링크를 한눈에 정리하고, KSPO DOME·올림픽홀·티켓링크 라이브 아레나·고척스카이돔 4곳의 휠체어석 위치, 가는 길, 장애인 주차, 휠체어석 예매 방법을 함께 안내해요.",
-    "image": "/articles/december-concert-venues-wheelchair-2026/assets/img-0.png",
+    "image": "/articles/december-concert-venues-wheelchair-2026/assets/img-0.jpg",
     "createdTime": "2026-11-25T14:26:00.000Z",
     "publishedAt": "2026-11-27T06:34:00.000Z",
-    "editedTime": "2026-11-27T06:33:00.000Z",
+    "editedTime": "2026-11-27T09:00:00.000Z",
     "contentPageId": "423c9499-b060-807d-bcd3-e3d9ca378ca5",
     "featured": null,
     "categories": [
@@ -880,5 +880,22 @@
     "ctaUrl": "",
     "ctaLabel": "",
     "thumbnail": "/articles/december-concert-venues-wheelchair-2026/assets/thumb-0.webp"
+  },
+  "431c9499-b060-8164-9a21-fa20f68775cf": {
+    "slug": "cgv-imax-wheelchair-seats-dune-part3",
+    "title": "🎬 전국 IMAX관 휠체어석 총정리 편(듄: 파트3 개봉기념)",
+    "summary": "<듄: 파트 3> 개봉(2026년 12월 16일)을 맞아 전국 CGV IMAX관 26곳의 휠체어석(장애인석) 위치를 정리했습니다. 앞쪽·뒤쪽 배치, 좌석 수, 열과 좌석 번호, 좌석 배치도 사진과 함께 동반인 착석 기준, 전화 예매 방법까지 안내해요.",
+    "image": "/articles/cgv-imax-wheelchair-seats-dune-part3/assets/img-0.png",
+    "createdTime": "2026-12-04T12:47:00.000Z",
+    "publishedAt": "2026-12-09T06:48:00.000Z",
+    "editedTime": "2026-12-09T06:52:00.000Z",
+    "contentPageId": "42cc9499-b060-80b9-82e8-fa1205b2a7b7",
+    "featured": null,
+    "categories": [
+      "공연/행사"
+    ],
+    "ctaUrl": "",
+    "ctaLabel": "",
+    "thumbnail": "/articles/cgv-imax-wheelchair-seats-dune-part3/assets/thumb-0.webp"
   }
 }
