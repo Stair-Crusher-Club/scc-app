@@ -95,8 +95,7 @@ export const EDITOR_COMMENTS: {
   },
 ];
 
-// report.json crushers 21명 중 '정지운' 은 제외 — SCC 닉네임이 취재 시트 실명과 똑같은 계정(nameMapping.nicknameEqualsSheetName)이라
-// 실명 노출로 보고 뺐다. 계정 주인 확인 후 넣을지 결정.
+// report.json crushers(SCC 닉네임) 그대로. 실명처럼 보이는 값도 본인이 SCC 에서 설정해 이미 공개 노출되는 닉네임이다.
 export const CONQUEROR_NICKNAMES: string[] = [
   'INCANA',
   'Ozo',
@@ -117,5 +116,6 @@ export const CONQUEROR_NICKNAMES: string[] = [
   '유선',
   '윤진쓰',
   '잔잔한고요',
+  '정지운',
   '현서',
 ];
