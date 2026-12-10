@@ -141,7 +141,7 @@ export default function CgvConquestReport() {
                       <ListItemTitle>{comment.title}</ListItemTitle>
                       <Tag style={{backgroundColor: tag.backgroundColor}}>
                         <TagText style={{color: tag.textColor}}>
-                          {tag.label}
+                          {comment.tag}
                         </TagText>
                       </Tag>
                       <AuthorText>{comment.author}</AuthorText>

@@ -13,8 +13,9 @@ export function getDistrictFromAddress(
   );
 }
 
-// ponytail: 적재 스크립트(cardTags)에 '접근 쉬움' 태그가 아직 없어 '입구 계단 없음'도 같은 뜻으로 본다.
-export const EASY_ACCESS_TAGS = ['접근 쉬움', '입구 계단 없음'];
+// Figma 칩 '접근 쉬움' 에 대응하는 실제 cardTags 값. 적재 산출물에 '접근 쉬움' 태그는 없고, Figma 에서 '접근 쉬움'
+// 으로 묶인 코멘트(평지 이동·턱 없음)에 가장 가까운 태그가 이것이다(24곳 중 22곳 보유).
+const EASY_ACCESS_TAG = '입구 계단 없음';
 
 export interface CgvConquestFilter {
   seatPosition: CinemaSeatPositionDto | null;
@@ -44,7 +45,7 @@ export function applyCgvConquestFilter<T extends PlaceListItem>(
     }
     if (
       filter.easyAccess &&
-      !(cinemaData?.cardTags ?? []).some(tag => EASY_ACCESS_TAGS.includes(tag))
+      !(cinemaData?.cardTags ?? []).includes(EASY_ACCESS_TAG)
     ) {
       return false;
     }

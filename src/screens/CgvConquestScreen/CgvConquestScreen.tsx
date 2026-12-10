@@ -46,7 +46,7 @@ type ViewMode = 'map' | 'list';
 
 export interface CgvConquestScreenParams {
   /** 서울 CGV 정복 완료 극장 공개 저장리스트. dev/prod id 가 달라 배너 링크(cgv-conquest?placeListId=)로 받는다. */
-  placeListId: string;
+  placeListId?: string;
 }
 
 type ListSection =
@@ -62,7 +62,8 @@ export default function CgvConquestScreen({
   route,
   navigation,
 }: ScreenProps<'CgvConquest'>) {
-  const {placeListId} = route.params;
+  // 배너 링크에 id 가 빠진 채 열리면 API 를 부르지 않고 안내만 띄운다.
+  const placeListId = route.params?.placeListId ?? '';
   const {api} = useAppComponents();
   const insets = useSafeAreaInsets();
   const checkAuth = useCheckAuth();
@@ -79,6 +80,7 @@ export default function CgvConquestScreen({
   const {data, isLoading, isError, error} = useQuery({
     queryKey: ['PlaceListDetail', placeListId, 'CgvConquest'],
     queryFn: async () => (await api.getPlaceList({placeListId})).data,
+    enabled: placeListId !== '',
     placeholderData: previousData => previousData,
   });
 
@@ -258,7 +260,11 @@ export default function CgvConquestScreen({
           closeElementName="cgv_conquest_close"
           closeIconSize={24}
         />
-        {isLoading ? (
+        {placeListId === '' ? (
+          <ErrorContainer>
+            <ErrorText>잘못된 링크입니다.</ErrorText>
+          </ErrorContainer>
+        ) : isLoading ? (
           <SearchLoading />
         ) : isError ? (
           <ErrorContainer>

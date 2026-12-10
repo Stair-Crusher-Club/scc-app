@@ -35,7 +35,12 @@ function cinema(
 
 const A = cinema('A', 37.6, ['FRONTMOST'], ['입구 계단 없음']);
 const B = cinema('B', 37.5, ['BACKMOST', 'NONE'], ['휠체어석 맨 뒷줄']);
-const C = cinema('C', 37.7, ['FRONTMOST', 'BACKMOST'], ['접근 쉬움']);
+const C = cinema(
+  'C',
+  37.7,
+  ['FRONTMOST', 'BACKMOST'],
+  ['휠체어석 맨 앞줄', '입구 계단 없음'],
+);
 
 describe('getDistrictFromAddress', () => {
   it('주소 토큰 중 ○○구를 뽑는다', () => {
@@ -65,7 +70,7 @@ describe('applyCgvConquestFilter', () => {
     ).toEqual([B, C]);
   });
 
-  it('접근 쉬움은 접근 쉬움/입구 계단 없음 태그', () => {
+  it('접근 쉬움 칩은 입구 계단 없음 태그', () => {
     expect(
       applyCgvConquestFilter(
         [A, B, C],
