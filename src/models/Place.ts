@@ -46,6 +46,8 @@ function getCategoryText(category?: PlaceCategoryDto): string {
       return '은행';
     case PlaceCategoryDto.CulturalFacilities:
       return '문화시설';
+    case PlaceCategoryDto.Cinema:
+      return '영화관';
     case PlaceCategoryDto.Agency:
       return '대행사';
     case PlaceCategoryDto.PublicOffice:

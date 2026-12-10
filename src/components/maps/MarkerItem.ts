@@ -28,7 +28,8 @@ export type MarkerIcon =
   | 'default'
   | 'toilet'
   | 'bbucle_road_baseball'
-  | 'bbucle_road_concert';
+  | 'bbucle_road_concert'
+  | 'cinema';
 
 export type MarkerLevel =
   | '0'
@@ -64,13 +65,31 @@ export function toPlaceMarkerItem(
   const isUnregisteredBrandPlace =
     customMarkerIcon != null && !item.hasPlaceAccessibility;
 
+  const brandMarkerIcon =
+    customMarkerIcon != null && item.hasPlaceAccessibility
+      ? customMarkerIcon
+      : undefined;
+  // 우선순위: 미등록 브랜드(회색 점) > 뿌클로드 > 카테고리. 등록 브랜드는 ItemMap 이 brandMarkerIcon 으로 덮는다.
+  const icon: MarkerIcon = isUnregisteredBrandPlace
+    ? 'default'
+    : (bbucleIcon ??
+      match<string | undefined, MarkerIcon>(item.place.category)
+        .with('RESTAURANT', () => 'rest')
+        .with('CAFE', () => 'cafe')
+        .with('CONVENIENCE_STORE', () => 'conv')
+        .with('PHARMACY', () => 'phar')
+        .with('HOSPITAL', () => 'hos')
+        .with('CINEMA', () => 'cinema')
+        .otherwise(() => 'default'));
+  // 특수 핀(뿌클로드·영화관 팝콘)은 이미지 그대로라 레벨 색이 없다(level none). 단 등록 브랜드 핀이
+  // 덮는 영화관은 브랜드 핀이 레벨 색을 써야 하므로 점수 레벨을 유지한다.
+  const isSpecialPin =
+    bbucleIcon != null || (icon === 'cinema' && brandMarkerIcon == null);
+
   return {
     ...item,
     id: item.place.id,
-    brandMarkerIcon:
-      customMarkerIcon != null && item.hasPlaceAccessibility
-        ? customMarkerIcon
-        : undefined,
+    brandMarkerIcon,
     location: item.place.location,
     displayName: item.place.name,
     hasReview:
@@ -78,19 +97,9 @@ export function toPlaceMarkerItem(
         ? item.accessibilityInfo.reviewCount > 0
         : false,
     markerIcon: {
-      icon: isUnregisteredBrandPlace
-        ? 'default'
-        : (bbucleIcon ??
-          match<string | undefined, MarkerIcon>(item.place.category)
-            .with('RESTAURANT', () => 'rest')
-            .with('CAFE', () => 'cafe')
-            .with('CONVENIENCE_STORE', () => 'conv')
-            .with('PHARMACY', () => 'phar')
-            .with('HOSPITAL', () => 'hos')
-            .otherwise(() => 'default')),
-      level: isUnregisteredBrandPlace
-        ? 'none'
-        : bbucleIcon
+      icon,
+      level:
+        isUnregisteredBrandPlace || isSpecialPin
           ? 'none'
           : match<number | undefined | 'processing', MarkerLevel>(
               getPlaceAccessibilityScore({

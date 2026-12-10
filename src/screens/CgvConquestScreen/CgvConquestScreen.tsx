@@ -1,0 +1,407 @@
+import {useQuery} from '@tanstack/react-query';
+import {useAtomValue} from 'jotai';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {FlatList, ListRenderItemInfo, Share} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import styled from 'styled-components/native';
+
+import {currentLocationAtom} from '@/atoms/Location';
+import BookmarkIcon from '@/assets/icon/ic_bookmark.svg';
+import CheckColoredIcon from '@/assets/icon/ic_check_colored.svg';
+import ShareIcon from '@/assets/icon/ic_share_web.svg';
+import {ScreenLayout} from '@/components/ScreenLayout';
+import {SccTouchableOpacity} from '@/components/SccTouchableOpacity';
+import ItemMapView, {ItemMapViewHandle} from '@/components/maps/ItemMapView';
+import {MarkerItem, toPlaceMarkerItem} from '@/components/maps/MarkerItem';
+import FloatingViewModeButton from '@/components/placeList/FloatingViewModeButton';
+import ListMapHeader from '@/components/placeList/ListMapHeader';
+import {color} from '@/constant/color';
+import {font} from '@/constant/font';
+import {PlaceListItem} from '@/generated-sources/openapi';
+import useAppComponents from '@/hooks/useAppComponents';
+import {usePlaceDetailScreenName} from '@/hooks/useFeatureFlags';
+import {useSavePlaceList} from '@/hooks/useSavePlaceList';
+import {LogParamsProvider} from '@/logging/LogParamsProvider';
+import {ScreenProps} from '@/navigation/Navigation.screens';
+import {CINEMA_SEAT_POSITION_ORDER} from '@/screens/PlaceDetailV2Screen/cinema/cinemaSeatPosition';
+import ConquerorsFoldingBox from '@/screens/PlaceListDetailScreen/components/ConquerorsFoldingBox';
+import SearchItemCard from '@/screens/SearchScreen/components/SearchItemCard';
+import SearchLoading from '@/screens/SearchScreen/components/SearchLoading';
+import ToastUtils from '@/utils/ToastUtils';
+import {useCheckAuth} from '@/utils/checkAuth';
+
+import {
+  applyCgvConquestFilter,
+  CgvConquestFilter,
+  EMPTY_CGV_CONQUEST_FILTER,
+} from './cgvConquestFilter';
+import {CONQUEROR_NICKNAMES} from './cgvConquestConstants';
+import CgvCinemaCard from './components/CgvCinemaCard';
+import CgvConquestReport from './components/CgvConquestReport';
+import CgvFilterChips from './components/CgvFilterChips';
+
+type PlaceMarkerItem = MarkerItem & PlaceListItem;
+
+type ViewMode = 'map' | 'list';
+
+export interface CgvConquestScreenParams {
+  /** 서울 CGV 정복 완료 극장 공개 저장리스트. dev/prod id 가 달라 배너 링크(cgv-conquest?placeListId=)로 받는다. */
+  placeListId: string;
+}
+
+type ListSection =
+  | {type: 'header'; key: string}
+  | {type: 'filter'; key: string}
+  | {type: 'count'; key: string}
+  | {type: 'place'; key: string; data: PlaceMarkerItem; index: number};
+
+const TITLE = '서울 CGV 접근성 정보 총정리';
+
+// spec R4 / Figma 541:3 — 일회성 전용 화면(저장리스트 화면 재사용 일반화 X).
+export default function CgvConquestScreen({
+  route,
+  navigation,
+}: ScreenProps<'CgvConquest'>) {
+  const {placeListId} = route.params;
+  const {api} = useAppComponents();
+  const insets = useSafeAreaInsets();
+  const checkAuth = useCheckAuth();
+  const pdpScreen = usePlaceDetailScreenName();
+  const currentLocation = useAtomValue(currentLocationAtom);
+  const mapRef = useRef<ItemMapViewHandle<PlaceMarkerItem>>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [filter, setFilter] = useState<CgvConquestFilter>(
+    EMPTY_CGV_CONQUEST_FILTER,
+  );
+  const toggleSave = useSavePlaceList();
+
+  // 'PlaceListDetail' prefix: useSavePlaceList 가 이 prefix 캐시의 isSaved 를 즉시 뒤집고 invalidate 한다.
+  const {data, isLoading, isError, error} = useQuery({
+    queryKey: ['PlaceListDetail', placeListId, 'CgvConquest'],
+    queryFn: async () => (await api.getPlaceList({placeListId})).data,
+    placeholderData: previousData => previousData,
+  });
+
+  useEffect(() => {
+    if (isError) {
+      ToastUtils.showOnApiError(error);
+    }
+  }, [isError, error]);
+
+  // 위치 갱신마다 목록·지도 fit 이 다시 돌지 않게, 가까운순일 때만 위치에 의존한다.
+  const sortLocation = filter.sortByDistance ? currentLocation : null;
+  const items = useMemo(
+    () => data?.places?.map(toPlaceMarkerItem) ?? [],
+    [data?.places],
+  );
+  const filteredItems = useMemo(
+    () => applyCgvConquestFilter(items, filter, sortLocation),
+    [items, filter, sortLocation],
+  );
+  const seatPositions = useMemo(
+    () =>
+      CINEMA_SEAT_POSITION_ORDER.filter(position =>
+        items.some(item =>
+          item.specialAccessibility?.cinemaData?.seatPositions.includes(
+            position,
+          ),
+        ),
+      ),
+    [items],
+  );
+
+  // 지도 모드 진입·필터 변경 때 보이는 극장에 맞춘다.
+  useEffect(() => {
+    if (viewMode !== 'map' || filteredItems.length === 0) {
+      return;
+    }
+    const timer = setTimeout(
+      () => mapRef.current?.fitToItems(filteredItems, 60),
+      300,
+    );
+    return () => clearTimeout(timer);
+  }, [viewMode, filteredItems]);
+
+  const isSaved = data?.placeList?.isSaved ?? false;
+
+  const handleItemPress = useCallback(
+    (item: PlaceListItem) => {
+      navigation.navigate(pdpScreen, {
+        placeInfo: {placeId: item.place.id},
+        specialAccessibility: item.specialAccessibility,
+      });
+    },
+    [navigation, pdpScreen],
+  );
+
+  const handleToggleSave = useCallback(() => {
+    checkAuth(() => toggleSave({isSaved, placeListId}));
+  }, [checkAuth, toggleSave, isSaved, placeListId]);
+
+  const handleShare = useCallback(async () => {
+    try {
+      // ponytail: 저장리스트 공유 링크 재사용(리스트 상세로 열린다). 전용 트래킹링크가 생기면 교체.
+      const url = `https://link.staircrusher.club/7o6ck7?placeListId=${encodeURIComponent(placeListId)}`;
+      await Share.share({
+        message: `[${TITLE}] 계단뿌셔클럽 앱에서 확인해보세요!\n${url}`,
+      });
+    } catch {
+      // ignore
+    }
+  }, [placeListId]);
+
+  const toggleViewMode = useCallback(() => {
+    setViewMode(prev => (prev === 'map' ? 'list' : 'map'));
+  }, []);
+
+  const listData: ListSection[] = useMemo(
+    () => [
+      {type: 'header', key: 'header'},
+      {type: 'filter', key: 'filter'},
+      {type: 'count', key: 'count'},
+      ...filteredItems.map((item, index) => ({
+        type: 'place' as const,
+        key: item.place.id,
+        data: item,
+        index,
+      })),
+    ],
+    [filteredItems],
+  );
+
+  const renderListItem = ({item}: ListRenderItemInfo<ListSection>) => {
+    switch (item.type) {
+      case 'header':
+        return (
+          <>
+            <CgvConquestReport />
+            <ConquerorsFoldingBox
+              conquerors={{nicknames: CONQUEROR_NICKNAMES}}
+            />
+            <SaveShareContainer>
+              <SaveButton
+                elementName="cgv_conquest_save_button"
+                activeOpacity={0.8}
+                onPress={handleToggleSave}
+                $isSaved={isSaved}>
+                {isSaved ? (
+                  <CheckColoredIcon width={20} height={20} />
+                ) : (
+                  <BookmarkIcon viewBox="-2 -1 20 20" color={color.white} />
+                )}
+                <SaveButtonText $isSaved={isSaved}>
+                  {isSaved ? '리스트 저장됨' : '리스트 저장하기'}
+                </SaveButtonText>
+              </SaveButton>
+              <ShareButton
+                elementName="cgv_conquest_share_button"
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="공유하기"
+                onPress={handleShare}>
+                <ShareIcon width={24} height={24} color="#24262B" />
+              </ShareButton>
+            </SaveShareContainer>
+          </>
+        );
+      case 'filter':
+        return (
+          <CgvFilterChips
+            filter={filter}
+            onChange={setFilter}
+            seatPositions={seatPositions}
+          />
+        );
+      case 'count':
+        return <CountText>{`전체 ${filteredItems.length}`}</CountText>;
+      case 'place':
+        return (
+          <CardWrapper $isFirst={item.index === 0}>
+            <CgvCinemaCard
+              item={item.data}
+              onPress={() => handleItemPress(item.data)}
+            />
+          </CardWrapper>
+        );
+      default:
+        return item satisfies never;
+    }
+  };
+
+  const MapItemCard = useCallback(
+    (props: {item: PlaceMarkerItem; onPress?: () => void}) => (
+      <SearchItemCard
+        item={props.item}
+        isHeightFlex
+        hideActions
+        hideScoreIcon
+        hidePlaceTags
+        onPress={props.onPress ?? (() => handleItemPress(props.item))}
+      />
+    ),
+    [handleItemPress],
+  );
+
+  return (
+    <LogParamsProvider params={{place_list_id: placeListId}}>
+      <Layout isHeaderVisible={false} safeAreaEdges={['top']}>
+        <ListMapHeader
+          viewMode={viewMode}
+          title={TITLE}
+          onToggleViewMode={toggleViewMode}
+          onClose={() => navigation.goBack()}
+          toggleElementName={
+            viewMode === 'list'
+              ? 'cgv_conquest_map_toggle'
+              : 'cgv_conquest_list_toggle'
+          }
+          closeElementName="cgv_conquest_close"
+          closeIconSize={24}
+        />
+        {isLoading ? (
+          <SearchLoading />
+        ) : isError ? (
+          <ErrorContainer>
+            <ErrorText>리스트를 불러올 수 없습니다.</ErrorText>
+          </ErrorContainer>
+        ) : (
+          <ContentContainer>
+            {/* 지도는 뒤에 깔아 두고 모드 전환 시 재생성하지 않는다(저장리스트 화면과 같은 방식). */}
+            <MapAbsoluteContainer
+              style={viewMode === 'list' ? {opacity: 0} : undefined}
+              pointerEvents={viewMode === 'list' ? 'none' : 'auto'}>
+              <ItemMapView
+                ref={mapRef}
+                items={filteredItems}
+                ItemCard={MapItemCard}
+                isRefreshVisible={false}
+                onRefresh={() => {}}
+                onCameraIdle={() => {}}
+                myLocationBottomOffset={16}
+              />
+            </MapAbsoluteContainer>
+            {viewMode === 'list' ? (
+              <ListOverlay>
+                <FlatList
+                  data={listData}
+                  keyExtractor={item => item.key}
+                  stickyHeaderIndices={[1]}
+                  contentContainerStyle={{paddingBottom: 100}}
+                  renderItem={renderListItem}
+                />
+                <FloatingViewModeButton
+                  viewMode="list"
+                  elementName="cgv_conquest_floating_map"
+                  onPress={toggleViewMode}
+                  style={{bottom: insets.bottom + 24}}
+                />
+              </ListOverlay>
+            ) : (
+              <FloatingViewModeButton
+                viewMode="map"
+                elementName="cgv_conquest_floating_list"
+                onPress={toggleViewMode}
+                style={{
+                  bottom:
+                    insets.bottom +
+                    (filteredItems.length > 0 ? MAP_CARD_HEIGHT + 16 : 16),
+                }}
+              />
+            )}
+          </ContentContainer>
+        )}
+      </Layout>
+    </LogParamsProvider>
+  );
+}
+
+// ItemMapList 카드 높이(242 + 28) — 저장리스트 화면과 같다.
+const MAP_CARD_HEIGHT = 270;
+
+const Layout = styled(ScreenLayout)`
+  background-color: ${color.white};
+`;
+
+const ContentContainer = styled.View`
+  flex: 1;
+`;
+
+const MapAbsoluteContainer = styled.View`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+`;
+
+const ListOverlay = styled.View`
+  flex: 1;
+  background-color: ${color.white};
+`;
+
+const SaveShareContainer = styled.View`
+  flex-direction: row;
+  gap: 8px;
+  padding: 16px 20px 20px 20px;
+  background-color: ${color.white};
+`;
+
+const SaveButton = styled(SccTouchableOpacity)<{$isSaved: boolean}>`
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border-radius: 8px;
+  background-color: ${({$isSaved}) => ($isSaved ? '#D6EBFF' : '#0C76F7')};
+  padding: 12px 28px 12px 24px;
+  gap: 4px;
+`;
+
+const SaveButtonText = styled.Text<{$isSaved: boolean}>`
+  font-family: ${font.pretendardMedium};
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: -0.3px;
+  color: ${({$isSaved}) => ($isSaved ? color.black : color.white)};
+`;
+
+const ShareButton = styled(SccTouchableOpacity)`
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border-width: 1px;
+  border-color: #e3e4e8;
+  background-color: ${color.white};
+  align-items: center;
+  justify-content: center;
+`;
+
+const CountText = styled.Text`
+  padding: 20px 20px 0 20px;
+  font-family: ${font.pretendardMedium};
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.28px;
+  color: ${color.gray60v2};
+`;
+
+const CardWrapper = styled.View<{$isFirst: boolean}>`
+  margin-horizontal: 20px;
+  padding-vertical: 20px;
+  border-top-width: ${({$isFirst}) => ($isFirst ? '0' : '1px')};
+  border-top-color: #eff0f2;
+`;
+
+const ErrorContainer = styled.View`
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+`;
+
+const ErrorText = styled.Text`
+  font-size: 14px;
+  font-family: ${font.pretendardMedium};
+  color: ${color.gray50};
+`;

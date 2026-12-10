@@ -1,0 +1,88 @@
+import {describe, expect, it} from '@jest/globals';
+
+import {PlaceListItem} from '@/generated-sources/openapi';
+
+import {
+  applyCgvConquestFilter,
+  EMPTY_CGV_CONQUEST_FILTER,
+  getDistrictFromAddress,
+} from './cgvConquestFilter';
+
+function cinema(
+  id: string,
+  lat: number,
+  seatPositions: string[],
+  cardTags: string[],
+): PlaceListItem {
+  return {
+    place: {
+      id,
+      name: id,
+      address: '서울 용산구',
+      location: {lat, lng: 127},
+    },
+    specialAccessibility: {
+      accessibilityType: 'CINEMA',
+      cinemaData: {
+        floorText: '',
+        thumbnailImageUrls: [],
+        seatPositions,
+        cardTags,
+      },
+    },
+  } as unknown as PlaceListItem;
+}
+
+const A = cinema('A', 37.6, ['FRONTMOST'], ['입구 계단 없음']);
+const B = cinema('B', 37.5, ['BACKMOST', 'NONE'], ['휠체어석 맨 뒷줄']);
+const C = cinema('C', 37.7, ['FRONTMOST', 'BACKMOST'], ['접근 쉬움']);
+
+describe('getDistrictFromAddress', () => {
+  it('주소 토큰 중 ○○구를 뽑는다', () => {
+    expect(getDistrictFromAddress('서울 용산구 한강대로23길 55')).toBe(
+      '용산구',
+    );
+    expect(getDistrictFromAddress('서울특별시 중구 명동길 14')).toBe('중구');
+    expect(getDistrictFromAddress('경기 성남시')).toBeNull();
+    expect(getDistrictFromAddress(undefined)).toBeNull();
+  });
+});
+
+describe('applyCgvConquestFilter', () => {
+  it('필터 없으면 순서 그대로', () => {
+    expect(
+      applyCgvConquestFilter([A, B, C], EMPTY_CGV_CONQUEST_FILTER, null),
+    ).toEqual([A, B, C]);
+  });
+
+  it('휠체어석 위치는 seatPositions 포함 여부', () => {
+    expect(
+      applyCgvConquestFilter(
+        [A, B, C],
+        {...EMPTY_CGV_CONQUEST_FILTER, seatPosition: 'BACKMOST'},
+        null,
+      ),
+    ).toEqual([B, C]);
+  });
+
+  it('접근 쉬움은 접근 쉬움/입구 계단 없음 태그', () => {
+    expect(
+      applyCgvConquestFilter(
+        [A, B, C],
+        {...EMPTY_CGV_CONQUEST_FILTER, easyAccess: true},
+        null,
+      ),
+    ).toEqual([A, C]);
+  });
+
+  it('가까운순은 현재 위치 기준, 위치 없으면 원래 순서', () => {
+    const filter = {...EMPTY_CGV_CONQUEST_FILTER, sortByDistance: true};
+    expect(
+      applyCgvConquestFilter([A, B, C], filter, {
+        latitude: 37.5,
+        longitude: 127,
+      }),
+    ).toEqual([B, A, C]);
+    expect(applyCgvConquestFilter([A, B, C], filter, null)).toEqual([A, B, C]);
+  });
+});

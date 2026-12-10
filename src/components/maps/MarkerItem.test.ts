@@ -53,3 +53,29 @@ describe('toPlaceMarkerItem customMarkerIcon', () => {
     expect(marker.markerIcon).toEqual({icon: 'cafe', level: '3'});
   });
 });
+
+describe('toPlaceMarkerItem CINEMA', () => {
+  const cinema = (overrides: Partial<PlaceListItem> = {}) =>
+    itemOf({
+      place: {
+        id: 'PLC_2',
+        name: 'CGV 강남',
+        address: '서울 강남구',
+        category: 'CINEMA',
+      } as PlaceListItem['place'],
+      ...overrides,
+    });
+
+  it('영화관은 팝콘 핀(cinema), 레벨 색 없음(none)', () => {
+    expect(toPlaceMarkerItem(cinema()).markerIcon).toEqual({
+      icon: 'cinema',
+      level: 'none',
+    });
+  });
+
+  it('등록 브랜드 핀이 덮는 영화관은 브랜드 핀 레벨 색을 위해 점수 레벨 유지', () => {
+    const marker = toPlaceMarkerItem(cinema({customMarkerIcon: BRAND}));
+    expect(marker.brandMarkerIcon).toBe(BRAND);
+    expect(marker.markerIcon?.level).toBe('3');
+  });
+});
