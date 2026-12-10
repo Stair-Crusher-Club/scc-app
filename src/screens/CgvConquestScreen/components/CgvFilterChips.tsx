@@ -16,19 +16,23 @@ import {
 } from '../cgvConquestFilter';
 
 // Figma 541:229 필터 칩 — 치수는 저장리스트 FilterBar 칩과 같다. 동작은 클라이언트 필터(최소 구현).
-// '필터' = 전체 해제, '휠체어석 위치' = 아래 줄에 위치 칩을 펼친다.
-// ponytail: 시안의 '지역' 칩은 동작 정의가 없어 뺐다 — 필요하면 PlaceListDetail 의 자치구 칩(districtFilters) 재사용.
+// '필터' = 전체 해제, '휠체어석 위치'·'지역'(541:234) = 아래 줄에 선택 칩을 펼친다(한 번에 한 줄).
 export default function CgvFilterChips({
   filter,
   onChange,
   seatPositions,
+  districts,
 }: {
   filter: CgvConquestFilter;
   onChange: (filter: CgvConquestFilter) => void;
   /** 목록에 실제 있는 휠체어석 위치(칩 후보). */
   seatPositions: CinemaSeatPositionDto[];
+  /** 목록 장소들의 자치구(칩 후보). */
+  districts: string[];
 }) {
-  const [isSeatRowOpen, setIsSeatRowOpen] = useState(false);
+  const [openRow, setOpenRow] = useState<'seat' | 'district' | null>(null);
+  const toggleRow = (row: 'seat' | 'district') =>
+    setOpenRow(prev => (prev === row ? null : row));
   return (
     <Container>
       <ScrollView
@@ -40,7 +44,7 @@ export default function CgvFilterChips({
           activeOpacity={0.7}
           $active={false}
           onPress={() => {
-            setIsSeatRowOpen(false);
+            setOpenRow(null);
             onChange(EMPTY_CGV_CONQUEST_FILTER);
           }}>
           <FilterIcon width={16} height={16} color={color.gray80v2} />
@@ -65,8 +69,8 @@ export default function CgvFilterChips({
           elementName="cgv_conquest_filter_seat_position"
           activeOpacity={0.7}
           $active={filter.seatPosition != null}
-          accessibilityState={{expanded: isSeatRowOpen}}
-          onPress={() => setIsSeatRowOpen(prev => !prev)}>
+          accessibilityState={{expanded: openRow === 'seat'}}
+          onPress={() => toggleRow('seat')}>
           <ChipText $active={filter.seatPosition != null}>
             {filter.seatPosition != null
               ? CINEMA_SEAT_POSITION_LABEL[filter.seatPosition]
@@ -81,8 +85,42 @@ export default function CgvFilterChips({
           onPress={() => onChange({...filter, easyAccess: !filter.easyAccess})}>
           <ChipText $active={filter.easyAccess}>접근 쉬움</ChipText>
         </Chip>
+        <Chip
+          elementName="cgv_conquest_filter_district"
+          activeOpacity={0.7}
+          $active={filter.district != null}
+          accessibilityState={{expanded: openRow === 'district'}}
+          onPress={() => toggleRow('district')}>
+          <ChipText $active={filter.district != null}>
+            {filter.district ?? '지역'}
+          </ChipText>
+        </Chip>
       </ScrollView>
-      {isSeatRowOpen ? (
+      {openRow === 'district' ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{paddingHorizontal: 20, gap: 6}}>
+          {districts.map(district => {
+            const active = filter.district === district;
+            return (
+              <Chip
+                key={district}
+                elementName="cgv_conquest_filter_district_option"
+                logParams={{district}}
+                activeOpacity={0.7}
+                $active={active}
+                accessibilityState={{selected: active}}
+                onPress={() =>
+                  onChange({...filter, district: active ? null : district})
+                }>
+                <ChipText $active={active}>{district}</ChipText>
+              </Chip>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+      {openRow === 'seat' ? (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}

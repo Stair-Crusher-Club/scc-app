@@ -7,7 +7,7 @@ import {font} from '@/constant/font';
 import {CinemaNoteDto} from '@/generated-sources/openapi';
 
 /**
- * 회색 코멘트 박스(작성자·날짜) — Figma 495:1044.
+ * 회색 코멘트 박스(작성자·날짜) — Figma 495:1044. 작성자·날짜가 없으면 그 줄을 숨긴다(Figma 596:3784).
  * PDP 공용 FieldCommentBox 와 작성자 굵기(SemiBold)·날짜 색(gray50)·자간이 달라 영화관 전용으로 둔다(공용 화면 영향 X).
  */
 export default function CinemaNotes({notes}: {notes: CinemaNoteDto[]}) {
@@ -16,12 +16,14 @@ export default function CinemaNotes({notes}: {notes: CinemaNoteDto[]}) {
       {notes.map((note, index) => (
         <Box key={index}>
           <CommentText>{note.text}</CommentText>
-          <MetaRow>
-            <Author>{note.author ?? '익명'}</Author>
-            {note.date ? (
-              <DateText>{dayjs(note.date).format('YYYY.MM.DD')}</DateText>
-            ) : null}
-          </MetaRow>
+          {note.author || note.date ? (
+            <MetaRow>
+              {note.author ? <Author>{note.author}</Author> : null}
+              {note.date ? (
+                <DateText>{dayjs(note.date).format('YYYY.MM.DD')}</DateText>
+              ) : null}
+            </MetaRow>
+          ) : null}
         </Box>
       ))}
     </>

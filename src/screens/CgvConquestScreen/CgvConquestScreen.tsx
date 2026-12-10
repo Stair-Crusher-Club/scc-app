@@ -34,6 +34,7 @@ import {
   applyCgvConquestFilter,
   CgvConquestFilter,
   EMPTY_CGV_CONQUEST_FILTER,
+  listDistricts,
 } from './cgvConquestFilter';
 import {CONQUEROR_NICKNAMES} from './cgvConquestConstants';
 import CgvCinemaCard from './components/CgvCinemaCard';
@@ -111,6 +112,8 @@ export default function CgvConquestScreen({
       ),
     [items],
   );
+
+  const districts = useMemo(() => listDistricts(items), [items]);
 
   // 지도 모드 진입·필터 변경 때 보이는 극장에 맞춘다.
   useEffect(() => {
@@ -213,6 +216,7 @@ export default function CgvConquestScreen({
             filter={filter}
             onChange={setFilter}
             seatPositions={seatPositions}
+            districts={districts}
           />
         );
       case 'count':

@@ -15,13 +15,14 @@ export default function ConquerorsFoldingBox({
   isCgvConquest = false,
 }: {
   conquerors: PlaceListConquerorsDto;
-  /** CGV 정복 화면(Figma 541:3): 닉네임 가운데 정렬 + 16/26 #24262B 자간 -0.32. 저장리스트 상세는 기존 그대로. */
+  /** CGV 정복 화면(Figma 541:163): 닉네임 가운데 정렬 + 16/26 #24262B 자간 -0.32, 접히면 제목 행만(하단 32 제거).
+   * 저장리스트 상세는 기존 그대로. */
   isCgvConquest?: boolean;
 }) {
   const [isExpanded, setIsExpanded] = useState(true);
   const nicknames = useMyNicknameFirst(conquerors.nicknames);
   return (
-    <Container>
+    <Container $noBottomPadding={isCgvConquest && !isExpanded}>
       <SccPressable
         elementName="place_list_detail_conquerors_toggle"
         accessibilityRole="button"
@@ -54,8 +55,9 @@ export default function ConquerorsFoldingBox({
 }
 
 // 배경 #E3E4E8(gray20v2) — 사용자 지정(2026-12-01).
-const Container = styled.View`
-  padding: 8px 24px 32px 24px;
+const Container = styled.View<{$noBottomPadding: boolean}>`
+  padding: 8px 24px ${({$noBottomPadding}) => ($noBottomPadding ? 0 : 32)}px
+    24px;
   gap: 8px;
   background-color: ${color.gray20v2};
 `;

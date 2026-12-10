@@ -272,7 +272,7 @@ const SinglePhotoFrame = styled.View`
   aspect-ratio: ${316 / 184};
   border-radius: 8px;
   overflow: hidden;
-  background-color: ${color.gray90};
+  background-color: ${color.cinemaSeatMapBg};
 `;
 
 const PhotoCaption = styled.Text`

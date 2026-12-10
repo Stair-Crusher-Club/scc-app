@@ -31,13 +31,28 @@ export interface CgvConquestFilter {
   seatPosition: CinemaSeatPositionDto | null;
   easyAccess: boolean;
   sortByDistance: boolean;
+  /** 자치구(getDistrictFromAddress 값). */
+  district: string | null;
 }
 
 export const EMPTY_CGV_CONQUEST_FILTER: CgvConquestFilter = {
   seatPosition: null,
   easyAccess: false,
   sortByDistance: false,
+  district: null,
 };
+
+/** 목록 장소들의 자치구(중복 제거, 가나다순) — '지역' 칩 후보. */
+export function listDistricts(items: PlaceListItem[]): string[] {
+  const districts = new Set<string>();
+  items.forEach(item => {
+    const district = getDistrictFromAddress(item.place.address);
+    if (district) {
+      districts.add(district);
+    }
+  });
+  return [...districts].sort((a, b) => a.localeCompare(b, 'ko'));
+}
 
 /** 클라이언트 필터·정렬. 거리순은 현재 위치가 있을 때만 적용한다. */
 export function applyCgvConquestFilter<T extends PlaceListItem>(
@@ -50,6 +65,12 @@ export function applyCgvConquestFilter<T extends PlaceListItem>(
     if (
       filter.seatPosition != null &&
       !(cinemaData?.seatPositions ?? []).includes(filter.seatPosition)
+    ) {
+      return false;
+    }
+    if (
+      filter.district != null &&
+      getDistrictFromAddress(item.place.address) !== filter.district
     ) {
       return false;
     }

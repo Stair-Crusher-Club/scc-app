@@ -6,6 +6,7 @@ import {
   applyCgvConquestFilter,
   EMPTY_CGV_CONQUEST_FILTER,
   getDistrictFromAddress,
+  listDistricts,
   stripCityFromAddress,
 } from './cgvConquestFilter';
 
@@ -14,12 +15,13 @@ function cinema(
   lat: number,
   seatPositions: string[],
   cardTags: string[],
+  address = '서울 용산구 한강대로23길 55',
 ): PlaceListItem {
   return {
     place: {
       id,
       name: id,
-      address: '서울 용산구',
+      address,
       location: {lat, lng: 127},
     },
     specialAccessibility: {
@@ -66,6 +68,29 @@ describe('stripCityFromAddress', () => {
       '서대문구 신촌로 129',
     );
     expect(stripCityFromAddress(null)).toBe('');
+  });
+});
+
+describe('지역 칩', () => {
+  const D = cinema('D', 37.55, ['BACKMOST'], [], '서울 서대문구 신촌로 129');
+  const E = cinema('E', 37.56, ['BACKMOST'], [], '서울 강남구 강남대로 438');
+
+  it('후보는 목록 자치구 중복 제거·가나다순', () => {
+    expect(listDistricts([A, D, B, E])).toEqual([
+      '강남구',
+      '서대문구',
+      '용산구',
+    ]);
+  });
+
+  it('선택한 자치구만 남긴다', () => {
+    expect(
+      applyCgvConquestFilter(
+        [A, D, E],
+        {...EMPTY_CGV_CONQUEST_FILTER, district: '서대문구'},
+        null,
+      ),
+    ).toEqual([D]);
   });
 });
 

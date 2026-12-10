@@ -118,6 +118,7 @@ export const color = {
   cgvHeroBg: '#411017',
   cgvHeroGradientTop: '#1E262B',
   chipActiveBg: '#EBF3FE',
+  cinemaSeatMapBg: '#121212',
 } as const;
 
 export type Color = keyof typeof color;
