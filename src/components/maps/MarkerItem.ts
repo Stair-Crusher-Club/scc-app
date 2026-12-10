@@ -3,6 +3,7 @@ import {match} from 'ts-pattern';
 import {
   BbucleRoadAccessibilityDtoBbucleRoadTypeEnum,
   PlaceListItem,
+  PlaceSpecialAccessibilityDtoAccessibilityTypeEnum,
 } from '@/generated-sources/openapi';
 import {getPlaceAccessibilityScore} from '@/utils/accessibilityCheck';
 
@@ -44,18 +45,28 @@ export type MarkerLevel =
 export function toPlaceMarkerItem(
   item: PlaceListItem,
 ): MarkerItem & PlaceListItem {
-  const bbucleRoadData = item.specialAccessibility?.bbucleRoadData;
-  const bbucleIcon: MarkerIcon | undefined = bbucleRoadData
+  // 특수 접근성 핀(뿌클로드·이번 서울 CGV 대상 영화관 팝콘). 일반 영화관(category CINEMA)은 카테고리 핀 그대로다.
+  const specialAccessibility = item.specialAccessibility;
+  const specialIcon: MarkerIcon | undefined = specialAccessibility
     ? (() => {
-        switch (bbucleRoadData.bbucleRoadType) {
-          case BbucleRoadAccessibilityDtoBbucleRoadTypeEnum.BaseballStadium:
-            return 'bbucle_road_baseball' as const;
-          case BbucleRoadAccessibilityDtoBbucleRoadTypeEnum.ConcertHall:
-            return 'bbucle_road_concert' as const;
-          default: {
-            const _exhaustiveCheck: never = bbucleRoadData.bbucleRoadType;
-            return _exhaustiveCheck;
-          }
+        const type = specialAccessibility.accessibilityType;
+        switch (type) {
+          case PlaceSpecialAccessibilityDtoAccessibilityTypeEnum.BbucleRoad:
+            return match(specialAccessibility.bbucleRoadData?.bbucleRoadType)
+              .with(
+                BbucleRoadAccessibilityDtoBbucleRoadTypeEnum.BaseballStadium,
+                () => 'bbucle_road_baseball' as const,
+              )
+              .with(
+                BbucleRoadAccessibilityDtoBbucleRoadTypeEnum.ConcertHall,
+                () => 'bbucle_road_concert' as const,
+              )
+              .with(undefined, () => undefined)
+              .exhaustive();
+          case PlaceSpecialAccessibilityDtoAccessibilityTypeEnum.Cinema:
+            return 'cinema' as const;
+          default:
+            return type satisfies never;
         }
       })()
     : undefined;
@@ -69,22 +80,17 @@ export function toPlaceMarkerItem(
     customMarkerIcon != null && item.hasPlaceAccessibility
       ? customMarkerIcon
       : undefined;
-  // 우선순위: 미등록 브랜드(회색 점) > 뿌클로드 > 카테고리. 등록 브랜드는 ItemMap 이 brandMarkerIcon 으로 덮는다.
+  // 우선순위: 미등록 브랜드(회색 점) > 특수 접근성 핀 > 카테고리. 등록 브랜드는 ItemMap 이 brandMarkerIcon 으로 덮는다.
   const icon: MarkerIcon = isUnregisteredBrandPlace
     ? 'default'
-    : (bbucleIcon ??
+    : (specialIcon ??
       match<string | undefined, MarkerIcon>(item.place.category)
         .with('RESTAURANT', () => 'rest')
         .with('CAFE', () => 'cafe')
         .with('CONVENIENCE_STORE', () => 'conv')
         .with('PHARMACY', () => 'phar')
         .with('HOSPITAL', () => 'hos')
-        .with('CINEMA', () => 'cinema')
         .otherwise(() => 'default'));
-  // 특수 핀(뿌클로드·영화관 팝콘)은 이미지 그대로라 레벨 색이 없다(level none). 단 등록 브랜드 핀이
-  // 덮는 영화관은 브랜드 핀이 레벨 색을 써야 하므로 점수 레벨을 유지한다.
-  const isSpecialPin =
-    bbucleIcon != null || (icon === 'cinema' && brandMarkerIcon == null);
 
   return {
     ...item,
@@ -99,7 +105,7 @@ export function toPlaceMarkerItem(
     markerIcon: {
       icon,
       level:
-        isUnregisteredBrandPlace || isSpecialPin
+        isUnregisteredBrandPlace || specialIcon != null
           ? 'none'
           : match<number | undefined | 'processing', MarkerLevel>(
               getPlaceAccessibilityScore({
