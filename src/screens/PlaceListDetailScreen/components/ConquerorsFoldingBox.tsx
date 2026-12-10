@@ -12,11 +12,11 @@ import {useMyNicknameFirst} from '@/hooks/useMyNicknameFirst';
 // Figma 412:8375(최종본) 「함께 정복한 사람들」 폴딩 박스 — 제목 행(가운데, chevron 24) + 닉네임 문단. 접힘 = 제목 행만.
 export default function ConquerorsFoldingBox({
   conquerors,
-  isNicknamesCentered = false,
+  isCgvConquest = false,
 }: {
   conquerors: PlaceListConquerorsDto;
-  /** 닉네임 문단 가운데 정렬(CGV 정복 화면 Figma 541:3). 저장리스트 상세는 기존대로 왼쪽. */
-  isNicknamesCentered?: boolean;
+  /** CGV 정복 화면(Figma 541:3): 닉네임 가운데 정렬 + 16/26 #24262B 자간 -0.32. 저장리스트 상세는 기존 그대로. */
+  isCgvConquest?: boolean;
 }) {
   const [isExpanded, setIsExpanded] = useState(true);
   const nicknames = useMyNicknameFirst(conquerors.nicknames);
@@ -45,7 +45,7 @@ export default function ConquerorsFoldingBox({
         </TitleRow>
       </SccPressable>
       {isExpanded ? (
-        <Nicknames $centered={isNicknamesCentered}>
+        <Nicknames $isCgvConquest={isCgvConquest}>
           {nicknames.join(' · ')}
         </Nicknames>
       ) : null}
@@ -75,10 +75,17 @@ const Title = styled.Text`
   color: ${color.conquestTitle};
 `;
 
-const Nicknames = styled.Text<{$centered: boolean}>`
-  text-align: ${({$centered}) => ($centered ? 'center' : 'left')};
-  font-size: 14px;
+const Nicknames = styled.Text<{$isCgvConquest: boolean}>`
   font-family: ${font.pretendardRegular};
+  ${({$isCgvConquest}) =>
+    $isCgvConquest
+      ? `text-align: center;
+  font-size: 16px;
+  line-height: 26px;
+  letter-spacing: -0.32px;
+  color: ${color.gray80v2};`
+      : `text-align: left;
+  font-size: 14px;
   line-height: 25.2px;
-  color: ${color.conquestBody};
+  color: ${color.conquestBody};`}
 `;

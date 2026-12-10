@@ -179,7 +179,7 @@ export default function CgvConquestScreen({
             <CgvConquestReport />
             <ConquerorsFoldingBox
               conquerors={{nicknames: CONQUEROR_NICKNAMES}}
-              isNicknamesCentered
+              isCgvConquest
             />
             <SaveShareContainer>
               <SaveButton
@@ -202,7 +202,7 @@ export default function CgvConquestScreen({
                 accessibilityRole="button"
                 accessibilityLabel="공유하기"
                 onPress={handleShare}>
-                <ShareIcon width={24} height={24} color="#24262B" />
+                <ShareIcon width={24} height={24} color={color.gray80v2} />
               </ShareButton>
             </SaveShareContainer>
           </>
@@ -361,7 +361,7 @@ const SaveButton = styled(SccTouchableOpacity)<{$isSaved: boolean}>`
   justify-content: center;
   height: 44px;
   border-radius: 8px;
-  background-color: ${({$isSaved}) => ($isSaved ? '#D6EBFF' : '#0C76F7')};
+  background-color: ${({$isSaved}) => ($isSaved ? '#D6EBFF' : color.brand40)};
   padding: 12px 28px 12px 24px;
   gap: 4px;
 `;
@@ -379,7 +379,7 @@ const ShareButton = styled(SccTouchableOpacity)`
   height: 44px;
   border-radius: 8px;
   border-width: 1px;
-  border-color: #e3e4e8;
+  border-color: ${color.gray20v2};
   background-color: ${color.white};
   align-items: center;
   justify-content: center;
@@ -398,7 +398,7 @@ const CardWrapper = styled.View<{$isFirst: boolean}>`
   margin-horizontal: 20px;
   padding-vertical: 20px;
   border-top-width: ${({$isFirst}) => ($isFirst ? '0' : '1px')};
-  border-top-color: #eff0f2;
+  border-top-color: ${color.blue5};
 `;
 
 const ErrorContainer = styled.View`

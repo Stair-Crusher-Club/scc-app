@@ -43,7 +43,7 @@ export default function CgvFilterChips({
             setIsSeatRowOpen(false);
             onChange(EMPTY_CGV_CONQUEST_FILTER);
           }}>
-          <FilterIcon width={16} height={16} color="#24262B" />
+          <FilterIcon width={16} height={16} color={color.gray80v2} />
           <ChipText $active={false}>필터</ChipText>
         </Chip>
         <Chip
@@ -58,7 +58,7 @@ export default function CgvFilterChips({
           <AngleBracketDownIcon
             width={16}
             height={16}
-            color={filter.sortByDistance ? color.brandColor : '#16181C'}
+            color={filter.sortByDistance ? color.brandColor : color.gray90v2}
           />
         </Chip>
         <Chip
@@ -128,8 +128,9 @@ const Chip = styled(SccTouchableOpacity)<{$active: boolean}>`
   padding-horizontal: 12px;
   min-width: 56px;
   gap: 2px;
-  background-color: ${({$active}) => ($active ? '#EBF3FE' : color.white)};
-  border-color: ${({$active}) => ($active ? color.brandColor : '#EAEAEF')};
+  background-color: ${({$active}) =>
+    $active ? color.chipActiveBg : color.white};
+  border-color: ${({$active}) => ($active ? color.brandColor : color.gray19)};
 `;
 
 const ChipText = styled.Text<{$active: boolean}>`
@@ -137,5 +138,5 @@ const ChipText = styled.Text<{$active: boolean}>`
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.28px;
-  color: ${({$active}) => ($active ? color.brandColor : '#16181c')};
+  color: ${({$active}) => ($active ? color.brandColor : color.gray90v2)};
 `;

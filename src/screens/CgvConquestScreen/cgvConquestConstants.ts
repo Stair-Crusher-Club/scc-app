@@ -1,3 +1,5 @@
+import {color} from '@/constant/color';
+
 // CGV 서울 정복 목록 화면 상수(일회성 화면 — spec R4 "리포트·코멘트·함께 정복한 사람들은 앱 상수").
 // 출처: scc-server/automation/cgv-conquest-import/out/report.json
 //   - 극장 수·휠체어석 분포: seatDistribution(휠체어석 시트 26곳 195관, Figma 541:3 과 같은 범위).
@@ -19,10 +21,10 @@ export const SEAT_DISTRIBUTION: {
   color: string;
 }[] = [
   {label: '맨 앞줄', screens: 118, ratio: 60.5, color: '#FF334D'},
-  {label: '맨 뒷줄', screens: 50, ratio: 25.6, color: '#0E64D3'},
+  {label: '맨 뒷줄', screens: 50, ratio: 25.6, color: color.brand50},
   {label: '중간·뒤쪽', screens: 2, ratio: 1.0, color: '#8FB8F0'},
   {label: '휠체어석 없음', screens: 20, ratio: 10.3, color: '#B4B4BE'},
-  {label: '확인 못 함', screens: 5, ratio: 2.6, color: '#D8D8DF'},
+  {label: '확인 못 함', screens: 5, ratio: 2.6, color: color.gray25},
 ];
 
 interface TheaterScreens {
@@ -66,9 +68,12 @@ export const EDITOR_COMMENT_TAG_STYLE: Record<
   EditorCommentTag,
   {backgroundColor: string; textColor: string}
 > = {
-  '입구 계단 없음': {backgroundColor: '#E6F7F0', textColor: '#12AC74'},
-  '휠체어석 맨 뒷줄': {backgroundColor: '#EBF5FF', textColor: '#0E64D3'},
-  '휠체어석 맨 앞줄': {backgroundColor: '#FDDDBF', textColor: '#F67600'},
+  '입구 계단 없음': {backgroundColor: '#E6F7F0', textColor: color.success30},
+  '휠체어석 맨 뒷줄': {backgroundColor: color.brand5, textColor: color.brand50},
+  '휠체어석 맨 앞줄': {
+    backgroundColor: color.orange10,
+    textColor: color.orange,
+  },
 };
 
 // Figma 의 4개(여의도·신촌아트레온 7관·성신여대입구 2관·천호) 중 3개가 후보 10개에 없어, 태그가 섞이게 4개를 골랐다. 원문 그대로.

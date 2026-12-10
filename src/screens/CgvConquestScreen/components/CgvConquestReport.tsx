@@ -41,8 +41,8 @@ export default function CgvConquestReport() {
           viewBox="0 0 1 1">
           <Defs>
             <SvgLinearGradient id="cgvHeroGrad" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0.002" stopColor="#1E262B" />
-              <Stop offset="0.566" stopColor="#411017" />
+              <Stop offset="0.002" stopColor={color.cgvHeroGradientTop} />
+              <Stop offset="0.566" stopColor={color.cgvHeroBg} />
             </SvgLinearGradient>
           </Defs>
           <Rect width="1" height="1" fill="url(#cgvHeroGrad)" />
@@ -195,7 +195,7 @@ function TheaterListBlock({
 }
 
 const Container = styled.View`
-  background-color: #411017;
+  background-color: ${color.cgvHeroBg};
   overflow: hidden;
   padding-bottom: 40px;
 `;
@@ -265,7 +265,7 @@ const ReportTitle = styled.Text`
 `;
 
 const ReportHeaderBox = styled.View`
-  background-color: #f2f2f2;
+  background-color: ${color.cgvReportHeaderBg};
   padding: 8px 12px;
   gap: 4px;
 `;
@@ -280,14 +280,14 @@ const ReportHeaderLabel = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 12px;
   line-height: 16px;
-  color: #7a7a88;
+  color: ${color.gray50};
 `;
 
 const ReportHeaderValue = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 14px;
   line-height: 20px;
-  color: #141418;
+  color: ${color.gray90};
 `;
 
 const Block = styled.View`
@@ -305,7 +305,7 @@ const BlockCaption = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 12px;
   line-height: 16px;
-  color: #7a7a88;
+  color: ${color.gray50};
 `;
 
 const RuledList = styled.View``;
@@ -344,7 +344,7 @@ const TableHeadText = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 11px;
   line-height: 16px;
-  color: #7a7a88;
+  color: ${color.gray50};
 `;
 
 const Swatch = styled.View`
@@ -356,14 +356,14 @@ const PositionText = styled.Text`
   font-family: ${font.pretendardMedium};
   font-size: 12px;
   line-height: 16px;
-  color: #141418;
+  color: ${color.gray90};
 `;
 
 const CellText = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 12px;
   line-height: 16px;
-  color: #383841;
+  color: ${color.gray70};
 `;
 
 const Bar = styled.View`
@@ -377,7 +377,7 @@ const ThickRule = styled.View`
 
 const ThinRule = styled.View`
   height: 0.5px;
-  background-color: #d0d0d0;
+  background-color: ${color.cgvRuleThin};
 `;
 
 const ListItem = styled.View`
@@ -389,14 +389,14 @@ const ListItemTitle = styled.Text`
   font-family: ${font.pretendardSemibold};
   font-size: 13px;
   line-height: 18px;
-  color: #141418;
+  color: ${color.gray90};
 `;
 
 const ListItemBody = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 13px;
   line-height: 20px;
-  color: #383841;
+  color: ${color.gray70};
 `;
 
 const CommentHeader = styled.View`
@@ -420,7 +420,7 @@ const AuthorText = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 12px;
   line-height: 16px;
-  color: #7a7a88;
+  color: ${color.gray50};
 `;
 
 // Figma: 카드(350) 기준 left 247 → 오른쪽 여백 14 (테두리 2 안쪽이라 12).

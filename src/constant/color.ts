@@ -109,6 +109,15 @@ export const color = {
   conquestBody: '#33363D',
   conquestMuted: '#6B707A',
   conquestSheetHandle: '#D9DBE0',
+
+  // cgv-conquest-view (Figma 495:753 상세 상단, 541:3 리스트) — 기존 토큰에 없는 값만
+  cgvSummaryTitle: '#0089FA',
+  cgvCategory: '#B5B5C0',
+  cgvReportHeaderBg: '#F2F2F2',
+  cgvRuleThin: '#D0D0D0',
+  cgvHeroBg: '#411017',
+  cgvHeroGradientTop: '#1E262B',
+  chipActiveBg: '#EBF3FE',
 } as const;
 
 export type Color = keyof typeof color;

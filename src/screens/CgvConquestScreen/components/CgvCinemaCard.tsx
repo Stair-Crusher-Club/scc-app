@@ -10,14 +10,18 @@ import {getPlaceCategoryLabel} from '@/models/Place';
 
 import {getDistrictFromAddress} from '../cgvConquestFilter';
 
-// Figma 541:236 — 이름/카테고리, 자치구 · floorText, cardTags, 사진 3장.
+// Figma 541:236(목록) — 이름/카테고리, 자치구 · floorText, cardTags, 사진 3장.
+// Figma 592:2472(지도 하단 카드) — 이름 16·카테고리/태그 없음·사진 95.
 export default function CgvCinemaCard({
   item,
   onPress,
+  variant = 'list',
 }: {
   item: PlaceListItem;
   onPress: () => void;
+  variant?: 'list' | 'map';
 }) {
+  const isMap = variant === 'map';
   const cinemaData = item.specialAccessibility?.cinemaData;
   const subtitle = [
     getDistrictFromAddress(item.place.address),
@@ -31,14 +35,18 @@ export default function CgvCinemaCard({
       elementName="cgv_conquest_cinema_card"
       logParams={{place_id: item.place.id}}
       onPress={onPress}>
-      <Container>
-        <TitleBlock>
+      <Container $isMap={isMap}>
+        <TitleBlock $isMap={isMap}>
           <NameRow>
-            <Name numberOfLines={1}>{item.place.name}</Name>
-            <Category>{getPlaceCategoryLabel(item.place)}</Category>
+            <Name numberOfLines={1} $isMap={isMap}>
+              {item.place.name}
+            </Name>
+            {isMap ? null : (
+              <Category>{getPlaceCategoryLabel(item.place)}</Category>
+            )}
           </NameRow>
           {subtitle ? <Subtitle>{subtitle}</Subtitle> : null}
-          {cinemaData && cinemaData.cardTags.length > 0 ? (
+          {!isMap && cinemaData && cinemaData.cardTags.length > 0 ? (
             <TagRow>
               {cinemaData.cardTags.map(tag => (
                 <Tag key={tag}>
@@ -55,7 +63,7 @@ export default function CgvCinemaCard({
                 key={url}
                 imageUrl={url}
                 resizeMode="cover"
-                style={{flex: 1, height: 109}}
+                style={{flex: 1, height: isMap ? 95 : 109}}
               />
             ))}
           </PhotoRow>
@@ -65,12 +73,12 @@ export default function CgvCinemaCard({
   );
 }
 
-const Container = styled.View`
-  gap: 12px;
+const Container = styled.View<{$isMap: boolean}>`
+  gap: ${({$isMap}) => ($isMap ? 8 : 12)}px;
 `;
 
-const TitleBlock = styled.View`
-  gap: 8px;
+const TitleBlock = styled.View<{$isMap: boolean}>`
+  gap: ${({$isMap}) => ($isMap ? 4 : 8)}px;
 `;
 
 const NameRow = styled.View`
@@ -80,11 +88,11 @@ const NameRow = styled.View`
   gap: 8px;
 `;
 
-const Name = styled.Text`
+const Name = styled.Text<{$isMap: boolean}>`
   flex-shrink: 1;
   font-family: ${font.pretendardSemibold};
-  font-size: 18px;
-  line-height: 23.4px;
+  font-size: ${({$isMap}) => ($isMap ? 16 : 18)}px;
+  line-height: ${({$isMap}) => ($isMap ? 20.8 : 23.4)}px;
   color: ${color.black};
 `;
 
@@ -92,14 +100,14 @@ const Category = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 12px;
   line-height: 18px;
-  color: #b5b5c0;
+  color: ${color.cgvCategory};
 `;
 
 const Subtitle = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 12px;
   line-height: 14.4px;
-  color: #6a6a73;
+  color: ${color.gray55};
 `;
 
 const TagRow = styled.View`
@@ -109,7 +117,7 @@ const TagRow = styled.View`
 `;
 
 const Tag = styled.View`
-  background-color: #eff6ff;
+  background-color: ${color.brand3};
   border-radius: 4px;
   padding: 4px;
 `;
@@ -118,7 +126,7 @@ const TagText = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 10px;
   line-height: 12px;
-  color: #6a6a73;
+  color: ${color.gray55};
 `;
 
 const PhotoRow = styled.View`

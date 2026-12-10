@@ -13,12 +13,12 @@ export const CINEMA_SEAT_POSITION_LABEL: Record<CinemaSeatPositionDto, string> =
     UNKNOWN: '확인 못 함',
   };
 
-/** 그룹 라벨·위치 배지 색(Figma detail_screen: 맨 뒷줄 파랑, 맨 앞줄 주황, 나머지 중립). */
+/** 그룹 라벨·위치 배지 색(Figma 495:1640: 맨 뒷줄 파랑, 맨 앞줄 주황, 나머지 중립). */
 export const CINEMA_SEAT_POSITION_TONE: Record<
   CinemaSeatPositionDto,
   {text: string; background: string}
 > = {
-  BACKMOST: {text: color.brandColor, background: color.brand5},
+  BACKMOST: {text: color.brand50, background: color.brand10},
   FRONTMOST: {text: color.orange, background: color.orange10},
   FRONT: {text: color.gray70, background: color.gray20},
   MIDDLE: {text: color.gray70, background: color.gray20},

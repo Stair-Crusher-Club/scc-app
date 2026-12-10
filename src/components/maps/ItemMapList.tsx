@@ -188,15 +188,29 @@ function Item<T extends {id: string}>({
   // 영화관 특수 접근성(이번 서울 CGV 대상) 장소는 어느 지도든 영화관 카드로(Figma 592:2472).
   const cinemaItem = asCinemaPlaceItem(item);
   return (
-    <ItemWrapper key={item.id}>
+    <ItemWrapper
+      key={item.id}
+      style={cinemaItem ? CINEMA_CARD_STYLE : undefined}>
       {cinemaItem ? (
-        <CgvCinemaCard item={cinemaItem} onPress={() => onPress?.(item)} />
+        <CgvCinemaCard
+          item={cinemaItem}
+          variant="map"
+          onPress={() => onPress?.(item)}
+        />
       ) : (
         <ItemCard item={item} onPress={() => onPress?.(item)} />
       )}
     </ItemWrapper>
   );
 }
+
+// Figma 592:2472: radius 14, 그림자 0 0 16 #00000033 (RN shadowRadius ≈ blur/2).
+const CINEMA_CARD_STYLE = {
+  borderRadius: 14,
+  shadowOffset: {width: 0, height: 0},
+  shadowOpacity: 0.2,
+  shadowRadius: 8,
+};
 
 function asCinemaPlaceItem(item: object): PlaceListItem | null {
   const candidate = item as Partial<PlaceListItem>;

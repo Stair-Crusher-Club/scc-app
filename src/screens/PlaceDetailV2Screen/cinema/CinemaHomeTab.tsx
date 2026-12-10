@@ -3,9 +3,9 @@ import React from 'react';
 import {Linking, Platform} from 'react-native';
 import styled from 'styled-components/native';
 
-import TicketIcon from '@/assets/icon/ic_footer_cgv.svg';
 import RouteFillIcon from '@/assets/icon/ic_route_fill.svg';
 import StoreAddressIcon from '@/assets/icon/ic_store_address_fill.svg';
+import TicketIcon from '@/assets/icon/ic_ticket.svg';
 import {SccTouchableOpacity} from '@/components/SccTouchableOpacity';
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
@@ -79,7 +79,6 @@ export default function CinemaHomeTab({
           </PlaceInfoRow>
           {ticketingUrl ? (
             <PlaceInfoRow>
-              {/* TODO(cgv-asset): Figma 605:2354 icon/ticket 미추출(Figma API 한도) — 영화 아이콘으로 임시 표시 */}
               <TicketIcon width={20} height={20} color={color.gray30} />
               <SccTouchableOpacity
                 elementName="cinema_pdp_ticketing"
@@ -91,12 +90,13 @@ export default function CinemaHomeTab({
         </PlaceInfoContent>
       </PlaceInfoSection>
 
-      {cinema.tabSummaries.map(summary => {
+      {cinema.tabSummaries.map((summary, summaryIndex) => {
         const label = CINEMA_TAB_LABEL[summary.tab];
         return (
           <React.Fragment key={summary.tab}>
             <ThickDivider />
-            <SummarySection>
+            <SummarySection
+              $isLast={summaryIndex === cinema.tabSummaries.length - 1}>
               <CinemaSectionHeader
                 title={label}
                 updatedDate={summary.updatedDate}
@@ -141,12 +141,11 @@ const PlaceInfoTitle = styled.Text`
   font-family: ${font.pretendardSemibold};
   font-size: 16px;
   line-height: 24px;
-  letter-spacing: -0.32px;
   color: ${color.black};
 `;
 
 const PlaceInfoContent = styled.View`
-  gap: 10px;
+  gap: 12px;
 `;
 
 const PlaceInfoRow = styled.View`
@@ -166,7 +165,6 @@ const AddressText = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: -0.28px;
   color: ${color.gray70};
   flex-shrink: 1;
 `;
@@ -175,7 +173,6 @@ const CopyText = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 12px;
   line-height: 16px;
-  letter-spacing: -0.24px;
   color: ${color.brand50};
 `;
 
@@ -183,7 +180,6 @@ const LinkText = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: -0.28px;
   color: ${color.gray70};
   text-decoration-line: underline;
 `;
@@ -193,16 +189,16 @@ const ThickDivider = styled.View`
   background-color: ${color.gray5};
 `;
 
-const SummarySection = styled.View`
-  padding: 20px;
+// Figma 535:1997: 섹션 하단 24, 마지막 섹션만 32.
+const SummarySection = styled.View<{$isLast: boolean}>`
+  padding: 20px 20px ${({$isLast}) => ($isLast ? 32 : 24)}px 20px;
   gap: 16px;
 `;
 
 const MoreButton = styled(SccTouchableOpacity)`
-  height: 44px;
+  padding-vertical: 12px;
   border-radius: 8px;
-  border-width: 1px;
-  border-color: ${color.gray20};
+  background-color: ${color.gray15};
   align-items: center;
   justify-content: center;
 `;
@@ -211,6 +207,5 @@ const MoreButtonText = styled.Text`
   font-family: ${font.pretendardMedium};
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: -0.28px;
   color: ${color.gray80};
 `;

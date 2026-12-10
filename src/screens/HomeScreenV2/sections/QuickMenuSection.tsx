@@ -231,8 +231,8 @@ export default function QuickMenuSection({
             accessibilityRole="button"
             accessibilityLabel={card.clickPageTitle}
             onPress={() => openCard(card)}>
-            {/* Figma 479:380: 350x110, radius 12. 통이미지라 원본 비율 그대로(contain + 자동 높이) —
-                Glide centerCrop 함정 회피. */}
+            {/* Figma 479:380: 350x110, radius 12 — 틀을 350:110 으로 고정하고, 통이미지는 contain
+                (Glide centerCrop 함정 회피). */}
             <QuickActionCardImageWrapper>
               <SccRemoteImage
                 imageUrl={card.imageUrl}
@@ -255,6 +255,7 @@ const Container = styled.View`
 `;
 
 const QuickActionCardImageWrapper = styled.View`
+  aspect-ratio: ${350 / 110};
   border-radius: 12px;
   overflow: hidden;
 `;

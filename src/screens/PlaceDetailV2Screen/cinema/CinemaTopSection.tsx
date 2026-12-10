@@ -9,8 +9,7 @@ import {font} from '@/constant/font';
 import {CinemaAccessibilityDto} from '@/generated-sources/openapi';
 import useNavigation from '@/navigation/useNavigation';
 
-const HERO_IMAGE_WIDTH = 240;
-const HERO_IMAGE_HEIGHT = 180;
+const HERO_IMAGE_SIZE = 200;
 
 // Figma 495:753 「CGV 상세 / 상단」 — 이름, floorText, 접근성 요약 박스, 히어로 사진 캐러셀.
 export default function CinemaTopSection({
@@ -34,7 +33,17 @@ export default function CinemaTopSection({
     <Container>
       <NameBlock onLayout={onNameLayout}>
         <PlaceName>{placeName}</PlaceName>
-        {cinema.floorText ? <FloorText>{cinema.floorText}</FloorText> : null}
+        {cinema.floorText ? (
+          // Figma: "6층 · 7층" 의 가운뎃점은 글자가 아니라 2px 점.
+          <FloorRow>
+            {cinema.floorText.split('·').map((part, index) => (
+              <React.Fragment key={index}>
+                {index > 0 ? <FloorDot /> : null}
+                <FloorText>{part.trim()}</FloorText>
+              </React.Fragment>
+            ))}
+          </FloorRow>
+        ) : null}
       </NameBlock>
       {cinema.summaryLines.length > 0 ? (
         <SummaryBox>
@@ -51,7 +60,11 @@ export default function CinemaTopSection({
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{paddingHorizontal: 20, gap: 8}}>
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            paddingBottom: 24,
+            gap: 8,
+          }}>
           {cinema.heroImages.map((image, index) => (
             <SccPressable
               key={`${image.url}-${index}`}
@@ -64,10 +77,14 @@ export default function CinemaTopSection({
                 <SccRemoteImage
                   imageUrl={image.url}
                   resizeMode="cover"
-                  style={{width: HERO_IMAGE_WIDTH, height: HERO_IMAGE_HEIGHT}}
+                  style={{width: HERO_IMAGE_SIZE, height: HERO_IMAGE_SIZE}}
                 />
+                {image.caption ? (
+                  <CaptionLabel>
+                    <Caption>{image.caption}</Caption>
+                  </CaptionLabel>
+                ) : null}
               </HeroImageWrapper>
-              {image.caption ? <Caption>{image.caption}</Caption> : null}
             </SccPressable>
           ))}
         </ScrollView>
@@ -77,14 +94,11 @@ export default function CinemaTopSection({
 }
 
 const Container = styled.View`
-  padding-top: 12px;
-  padding-bottom: 24px;
-  gap: 20px;
   background-color: ${color.white};
 `;
 
 const NameBlock = styled.View`
-  padding-horizontal: 20px;
+  padding: 12px 20px 20px 20px;
   gap: 4px;
 `;
 
@@ -92,67 +106,87 @@ const PlaceName = styled.Text`
   font-family: ${font.pretendardSemibold};
   font-size: 20px;
   line-height: 28px;
-  letter-spacing: -0.4px;
   color: ${color.black};
+`;
+
+const FloorRow = styled.View`
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+`;
+
+const FloorDot = styled.View`
+  width: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: ${color.gray60};
 `;
 
 const FloorText = styled.Text`
   font-family: ${font.pretendardRegular};
   font-size: 13px;
   line-height: 18px;
-  letter-spacing: -0.26px;
   color: ${color.gray60};
 `;
 
 const SummaryBox = styled.View`
-  margin-horizontal: 20px;
+  margin: 0 20px 20px 20px;
   padding: 16px;
-  gap: 6px;
-  border-radius: 12px;
+  gap: 4px;
+  border-radius: 4px;
   background-color: ${color.gray5};
 `;
 
 const SummaryTitle = styled.Text`
-  font-family: ${font.pretendardSemibold};
-  font-size: 15px;
-  line-height: 22px;
-  letter-spacing: -0.3px;
-  color: ${color.gray90};
+  padding-left: 4px;
+  font-family: ${font.pretendardBold};
+  font-size: 13px;
+  line-height: 20px;
+  color: ${color.cgvSummaryTitle};
 `;
 
 const SummaryLine = styled.View`
   flex-direction: row;
-  gap: 6px;
+  padding-left: 8px;
 `;
 
 const Bullet = styled.Text`
+  width: 14px;
   font-family: ${font.pretendardRegular};
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 15px;
+  line-height: 24px;
   color: ${color.gray70};
 `;
 
 const SummaryText = styled.Text`
   flex: 1;
   font-family: ${font.pretendardRegular};
-  font-size: 14px;
-  line-height: 22px;
-  letter-spacing: -0.28px;
+  font-size: 15px;
+  line-height: 24px;
   color: ${color.gray70};
 `;
 
 const HeroImageWrapper = styled.View`
-  width: ${HERO_IMAGE_WIDTH}px;
-  height: ${HERO_IMAGE_HEIGHT}px;
+  width: ${HERO_IMAGE_SIZE}px;
+  height: ${HERO_IMAGE_SIZE}px;
   border-radius: 8px;
   overflow: hidden;
 `;
 
+// Figma: 사진 위 우상단 반투명 라벨(top 12, right 8).
+const CaptionLabel = styled.View`
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background-color: ${color.blacka40};
+`;
+
 const Caption = styled.Text`
-  margin-top: 6px;
   font-family: ${font.pretendardRegular};
   font-size: 12px;
   line-height: 16px;
-  letter-spacing: -0.24px;
-  color: ${color.gray50};
+  color: ${color.white};
 `;
