@@ -5,7 +5,13 @@ import React, {
   useImperativeHandle,
   useRef,
 } from 'react';
-import {Dimensions, FlatList, LayoutChangeEvent, View} from 'react-native';
+import {
+  Dimensions,
+  FlatList,
+  LayoutChangeEvent,
+  Platform,
+  View,
+} from 'react-native';
 import styled from 'styled-components/native';
 
 import attachDragToScroll from '@/components/maps/attachDragToScroll';
@@ -18,8 +24,14 @@ import CgvCinemaCard from '@/screens/CgvConquestScreen/components/CgvCinemaCard'
 
 const {width} = Dimensions.get('window');
 const ITEM_RATIO = 0.9;
-const ITEM_SIZE = Math.round(width * ITEM_RATIO);
-const ITEM_SIDE_PADDING = (width - ITEM_SIZE) / 2;
+const DEFAULT_CARD_LAYOUT: MapCardLayout = {
+  itemSize: Math.round(width * ITEM_RATIO),
+  gap: 10,
+  height: CARD_LIST_HEIGHT,
+};
+
+/** 카드 캐러셀 치수. itemSize = 카드 폭 + gap(스냅 간격), height = 밴드 높이(카드는 바닥 정렬). */
+export type MapCardLayout = {itemSize: number; gap: number; height: number};
 // 스크롤 이벤트가 이만큼 끊기면 멈춘 것으로 본다.
 const SCROLL_IDLE_MS = 110;
 
@@ -32,6 +44,8 @@ type Props<T> = {
   onCardPress?: (item: T) => void;
   ItemCard: React.FC<{item: T; onPress?: () => void}>;
   initialScrollIndex?: number;
+  /** 화면 전용 캐러셀 치수. 없으면 기본(화면 90%·간격 10·밴드 261). */
+  cardLayout?: MapCardLayout;
 };
 
 function ItemMapList<T extends {id: string}>(
@@ -43,9 +57,12 @@ function ItemMapList<T extends {id: string}>(
     onCardPress,
     ItemCard,
     initialScrollIndex,
+    cardLayout = DEFAULT_CARD_LAYOUT,
   }: Props<T>,
   ref: Ref<FlatList<T>>,
 ) {
+  const {itemSize: ITEM_SIZE, gap, height} = cardLayout;
+  const ITEM_SIDE_PADDING = (width - ITEM_SIZE) / 2;
   const wrapperRef = useRef<View>(null);
   const listRef = useRef<FlatList<T>>(null);
   // 스크롤 이벤트가 SCROLL_IDLE_MS 동안 없으면 멈춘 것으로 본다. onMomentumScrollEnd 만으로는
@@ -142,7 +159,7 @@ function ItemMapList<T extends {id: string}>(
       ref={wrapperRef}
       style={{
         width: '100%',
-        height: searchResults.length > 0 ? CARD_LIST_HEIGHT : 0,
+        height: searchResults.length > 0 ? height : 0,
       }}>
       <FlatList
         ref={listRef}
@@ -151,7 +168,13 @@ function ItemMapList<T extends {id: string}>(
           paddingHorizontal: ITEM_SIDE_PADDING,
         }}
         renderItem={({item}) => (
-          <Item item={item} onPress={onCardPress} ItemCard={ItemCard} />
+          <Item
+            item={item}
+            onPress={onCardPress}
+            ItemCard={ItemCard}
+            cardWidth={ITEM_SIZE - gap}
+            gap={gap}
+          />
         )}
         keyExtractor={item => item.id}
         getItemLayout={(_, index) => ({
@@ -163,7 +186,14 @@ function ItemMapList<T extends {id: string}>(
         horizontal
         showsHorizontalScrollIndicator={false}
         snapToAlignment="start"
-        snapToInterval={ITEM_SIZE}
+        // Android 는 snapToInterval 을 정수 px 로 잘라(329dp×2.625=863.6→863) 인덱스마다 오차가
+        // 쌓인다(16번째 카드에서 4dp 밀림). 오프셋을 직접 주면 칸마다 따로 반올림돼 쌓이지 않는다.
+        snapToInterval={Platform.OS === 'android' ? undefined : ITEM_SIZE}
+        snapToOffsets={
+          Platform.OS === 'android'
+            ? searchResults.map((_, index) => index * ITEM_SIZE)
+            : undefined
+        }
         decelerationRate="fast"
         onLayout={onLayout}
         scrollEventThrottle={16}
@@ -180,17 +210,24 @@ function Item<T extends {id: string}>({
   item,
   onPress,
   ItemCard,
+  cardWidth,
+  gap,
 }: {
   item: T;
   onPress?: (item: T) => void;
   ItemCard: React.FC<{item: T; onPress?: () => void}>;
+  cardWidth: number;
+  gap: number;
 }) {
   // 영화관 특수 접근성(이번 서울 CGV 대상) 장소는 어느 지도든 영화관 카드로(Figma 592:2472).
   const cinemaItem = asCinemaPlaceItem(item);
   return (
     <ItemWrapper
       key={item.id}
-      style={cinemaItem ? CINEMA_CARD_STYLE : undefined}>
+      style={[
+        {width: cardWidth, marginHorizontal: gap / 2},
+        cinemaItem ? CINEMA_CARD_STYLE : undefined,
+      ]}>
       {cinemaItem ? (
         <CgvCinemaCard
           item={cinemaItem}
@@ -239,9 +276,6 @@ const ItemWrapper = styled.View`
   align-self: flex-end;
   background-color: white;
   overflow: visible;
-  width: ${() => ITEM_SIZE - 10}px;
-  margin-left: 5px;
-  margin-right: 5px;
   padding: 14px;
   border-radius: 12px;
 `;

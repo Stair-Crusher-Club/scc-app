@@ -10,9 +10,12 @@ import {currentLocationAtom} from '@/atoms/Location';
 import BookmarkIcon from '@/assets/icon/ic_bookmark.svg';
 import CheckColoredIcon from '@/assets/icon/ic_check_colored.svg';
 import ShareIcon from '@/assets/icon/ic_share_web.svg';
+import MapBookmarkIcon from '@/assets/icon/ic_v2_bookmark.svg';
+import MapBookmarkOnIcon from '@/assets/icon/ic_v2_bookmark_on.svg';
 import {ScreenLayout} from '@/components/ScreenLayout';
 import {SccTouchableOpacity} from '@/components/SccTouchableOpacity';
 import ItemMapView, {ItemMapViewHandle} from '@/components/maps/ItemMapView';
+import {MapCardLayout} from '@/components/maps/ItemMapList';
 import {MarkerItem, toPlaceMarkerItem} from '@/components/maps/MarkerItem';
 import FloatingViewModeButton from '@/components/placeList/FloatingViewModeButton';
 import ListMapHeader from '@/components/placeList/ListMapHeader';
@@ -280,48 +283,106 @@ export default function CgvConquestScreen({
           </ErrorContainer>
         ) : (
           <ContentContainer>
-            {/* 지도는 뒤에 깔아 두고 모드 전환 시 재생성하지 않는다(저장리스트 화면과 같은 방식). */}
-            <MapAbsoluteContainer
-              style={viewMode === 'list' ? {opacity: 0} : undefined}
-              pointerEvents={viewMode === 'list' ? 'none' : 'auto'}>
-              <ItemMapView
-                ref={mapRef}
-                items={filteredItems}
-                ItemCard={MapItemCard}
-                isRefreshVisible={false}
-                onRefresh={() => {}}
-                onCameraIdle={() => {}}
-                myLocationBottomOffset={16}
+            {viewMode === 'map' ? (
+              <CgvFilterChips
+                variant="map"
+                filter={filter}
+                onChange={setFilter}
+                seatPositions={seatPositions}
+                districts={districts}
               />
-            </MapAbsoluteContainer>
-            {viewMode === 'list' ? (
-              <ListOverlay>
-                <FlatList
-                  data={listData}
-                  keyExtractor={item => item.key}
-                  stickyHeaderIndices={[1]}
-                  contentContainerStyle={{paddingBottom: 100}}
-                  renderItem={renderListItem}
+            ) : null}
+            <MapArea>
+              {/* 지도는 뒤에 깔아 두고 모드 전환 시 재생성하지 않는다(저장리스트 화면과 같은 방식). */}
+              <MapAbsoluteContainer
+                style={viewMode === 'list' ? {opacity: 0} : undefined}
+                pointerEvents={viewMode === 'list' ? 'none' : 'auto'}>
+                <ItemMapView
+                  ref={mapRef}
+                  items={filteredItems}
+                  ItemCard={MapItemCard}
+                  isRefreshVisible={false}
+                  onRefresh={() => {}}
+                  onCameraIdle={() => {}}
+                  // Figma 477:7677: 카드 바닥 24(safe area 포함), 카드 321·간격 8, 오른쪽 버튼 여백 12.
+                  myLocationBottomOffset={Math.max(
+                    MAP_CARD_BOTTOM - insets.bottom,
+                    0,
+                  )}
+                  cardLayout={MAP_CARD_LAYOUT}
+                  floatingButtonRightMargin={12}
                 />
-                <FloatingViewModeButton
-                  viewMode="list"
-                  elementName="cgv_conquest_floating_map"
-                  onPress={toggleViewMode}
-                  style={{bottom: insets.bottom + 24}}
-                />
-              </ListOverlay>
-            ) : (
-              <FloatingViewModeButton
-                viewMode="map"
-                elementName="cgv_conquest_floating_list"
-                onPress={toggleViewMode}
-                style={{
-                  bottom:
-                    insets.bottom +
-                    (filteredItems.length > 0 ? MAP_CARD_HEIGHT + 16 : 16),
-                }}
-              />
-            )}
+              </MapAbsoluteContainer>
+              {viewMode === 'list' ? (
+                <ListOverlay>
+                  <FlatList
+                    data={listData}
+                    keyExtractor={item => item.key}
+                    stickyHeaderIndices={[1]}
+                    contentContainerStyle={{paddingBottom: 100}}
+                    renderItem={renderListItem}
+                  />
+                  <FloatingViewModeButton
+                    viewMode="list"
+                    elementName="cgv_conquest_floating_map"
+                    onPress={toggleViewMode}
+                    style={{bottom: insets.bottom + 24}}
+                  />
+                </ListOverlay>
+              ) : (
+                <>
+                  <MapSideButtons>
+                    <MapRoundButton
+                      elementName="cgv_conquest_map_save_button"
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isSaved ? '리스트 저장됨' : '리스트 저장하기'
+                      }
+                      onPress={handleToggleSave}>
+                      {isSaved ? (
+                        <MapBookmarkOnIcon
+                          width={24}
+                          height={24}
+                          color={color.brandColor}
+                        />
+                      ) : (
+                        <MapBookmarkIcon
+                          width={24}
+                          height={24}
+                          color={color.gray90v2}
+                        />
+                      )}
+                    </MapRoundButton>
+                    <MapRoundButton
+                      elementName="cgv_conquest_map_share_button"
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel="공유하기"
+                      onPress={handleShare}>
+                      <ShareIcon
+                        width={24}
+                        height={24}
+                        color={color.gray90v2}
+                      />
+                    </MapRoundButton>
+                  </MapSideButtons>
+                  <FloatingViewModeButton
+                    viewMode="map"
+                    elementName="cgv_conquest_floating_list"
+                    onPress={toggleViewMode}
+                    // 현위치 버튼과 같은 줄 — 카드 위 12.
+                    style={{
+                      bottom:
+                        Math.max(insets.bottom, MAP_CARD_BOTTOM) +
+                        (filteredItems.length > 0
+                          ? MAP_CARD_LAYOUT.height + 12
+                          : 20),
+                    }}
+                  />
+                </>
+              )}
+            </MapArea>
           </ContentContainer>
         )}
       </Layout>
@@ -329,8 +390,10 @@ export default function CgvConquestScreen({
   );
 }
 
-// ItemMapList 카드 높이(242 + 28) — 저장리스트 화면과 같다.
-const MAP_CARD_HEIGHT = 270;
+// Figma 477:7677 지도 카드(592:2472): 321×170, 간격 8, 화면 바닥에서 24.
+// 밴드 높이 = 카드 높이라 현위치·목록보기 버튼이 카드 바로 위 12 에 온다.
+const MAP_CARD_LAYOUT: MapCardLayout = {itemSize: 321 + 8, gap: 8, height: 170};
+const MAP_CARD_BOTTOM = 24;
 
 const Layout = styled(ScreenLayout)`
   background-color: ${color.white};
@@ -338,6 +401,33 @@ const Layout = styled(ScreenLayout)`
 
 const ContentContainer = styled.View`
   flex: 1;
+`;
+
+const MapArea = styled.View`
+  flex: 1;
+`;
+
+// Figma 477:7729: 지도 오른쪽 위 저장·공유 40 원형 버튼(칩 행 아래 16, 오른쪽 12, 간격 8).
+const MapSideButtons = styled.View`
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  gap: 8px;
+  z-index: 20;
+`;
+
+const MapRoundButton = styled(SccTouchableOpacity)`
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  align-items: center;
+  justify-content: center;
+  background-color: ${color.white};
+  shadow-color: #000;
+  shadow-offset: 0px 4px;
+  shadow-opacity: 0.15;
+  shadow-radius: 5px;
+  elevation: 4;
 `;
 
 const MapAbsoluteContainer = styled.View`
