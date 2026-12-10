@@ -12,8 +12,11 @@ import {useMyNicknameFirst} from '@/hooks/useMyNicknameFirst';
 // Figma 412:8375(최종본) 「함께 정복한 사람들」 폴딩 박스 — 제목 행(가운데, chevron 24) + 닉네임 문단. 접힘 = 제목 행만.
 export default function ConquerorsFoldingBox({
   conquerors,
+  isNicknamesCentered = false,
 }: {
   conquerors: PlaceListConquerorsDto;
+  /** 닉네임 문단 가운데 정렬(CGV 정복 화면 Figma 541:3). 저장리스트 상세는 기존대로 왼쪽. */
+  isNicknamesCentered?: boolean;
 }) {
   const [isExpanded, setIsExpanded] = useState(true);
   const nicknames = useMyNicknameFirst(conquerors.nicknames);
@@ -41,7 +44,11 @@ export default function ConquerorsFoldingBox({
           )}
         </TitleRow>
       </SccPressable>
-      {isExpanded ? <Nicknames>{nicknames.join(' · ')}</Nicknames> : null}
+      {isExpanded ? (
+        <Nicknames $centered={isNicknamesCentered}>
+          {nicknames.join(' · ')}
+        </Nicknames>
+      ) : null}
     </Container>
   );
 }
@@ -68,7 +75,8 @@ const Title = styled.Text`
   color: ${color.conquestTitle};
 `;
 
-const Nicknames = styled.Text`
+const Nicknames = styled.Text<{$centered: boolean}>`
+  text-align: ${({$centered}) => ($centered ? 'center' : 'left')};
   font-size: 14px;
   font-family: ${font.pretendardRegular};
   line-height: 25.2px;

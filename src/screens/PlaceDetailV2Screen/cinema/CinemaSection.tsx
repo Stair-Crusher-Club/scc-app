@@ -4,10 +4,10 @@ import styled from 'styled-components/native';
 import {CinemaSectionDto} from '@/generated-sources/openapi';
 
 import {
-  InfoRow,
   InfoRowsContainer,
   PhotoRow,
 } from '../components/AccessibilityInfoComponents';
+import CinemaInfoRow from './CinemaInfoRow';
 import CinemaNotes from './CinemaNotes';
 import CinemaSectionHeader from './CinemaSectionHeader';
 
@@ -23,7 +23,7 @@ export default function CinemaSection({section}: {section: CinemaSectionDto}) {
       {section.rows.length > 0 ? (
         <InfoRowsContainer>
           {section.rows.map((row, index) => (
-            <InfoRow key={index} label={row.label} value={row.value} />
+            <CinemaInfoRow key={index} label={row.label} value={row.value} />
           ))}
         </InfoRowsContainer>
       ) : null}

@@ -18,10 +18,10 @@ import useNavigation from '@/navigation/useNavigation';
 import ToastUtils from '@/utils/ToastUtils';
 
 import {
-  InfoRow,
   InfoRowsContainer,
   PhotoRow,
 } from '../components/AccessibilityInfoComponents';
+import CinemaInfoRow from './CinemaInfoRow';
 import CinemaSectionHeader from './CinemaSectionHeader';
 import {CINEMA_TAB_LABEL} from './cinemaTab';
 
@@ -106,7 +106,11 @@ export default function CinemaHomeTab({
               ) : null}
               <InfoRowsContainer>
                 {summary.rows.map((row, index) => (
-                  <InfoRow key={index} label={row.label} value={row.value} />
+                  <CinemaInfoRow
+                    key={index}
+                    label={row.label}
+                    value={row.value}
+                  />
                 ))}
               </InfoRowsContainer>
               <MoreButton

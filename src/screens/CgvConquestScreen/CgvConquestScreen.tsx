@@ -179,6 +179,7 @@ export default function CgvConquestScreen({
             <CgvConquestReport />
             <ConquerorsFoldingBox
               conquerors={{nicknames: CONQUEROR_NICKNAMES}}
+              isNicknamesCentered
             />
             <SaveShareContainer>
               <SaveButton

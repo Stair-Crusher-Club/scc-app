@@ -14,8 +14,24 @@ describe('groupScreensBySeatPosition', () => {
       groups.map(g => [g.seatPosition, g.screens.map(s => s.name)]),
     ).toEqual([
       ['BACKMOST', ['5관']],
-      ['FRONTMOST', ['IMAX', '6관']],
+      ['FRONTMOST', ['6관', 'IMAX']],
       ['NONE', ['4DX']],
+    ]);
+  });
+
+  it('그룹 안은 숫자관 자연 정렬 먼저, 이름관은 시트 순서로 뒤에', () => {
+    const groups = groupScreensBySeatPosition(
+      ['4DX', '10관', 'SCREENX', '2관', '1관'].map(name => ({
+        name,
+        seatPosition: 'BACKMOST' as const,
+      })),
+    );
+    expect(groups[0].screens.map(s => s.name)).toEqual([
+      '1관',
+      '2관',
+      '10관',
+      '4DX',
+      'SCREENX',
     ]);
   });
 });

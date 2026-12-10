@@ -2,13 +2,13 @@
 // 출처: scc-server/automation/cgv-conquest-import/out/report.json
 //   - 극장 수·휠체어석 분포: seatDistribution(휠체어석 시트 26곳 195관, Figma 541:3 과 같은 범위).
 //     목록의 '전체 N' 은 저장리스트 장소 수(API 응답)라 24 로 다를 수 있다.
-//   - 참여자: participants.text / 코멘트: editorComments 원문 / 정복자: crushers(SCC 닉네임).
+//   - 참여자·기간: Figma 541:3 화면 값. 코멘트: editorComments 원문 / 정복자: crushers(SCC 닉네임).
 
 export const CGV_THEATER_COUNT = 26;
 
-export const PARTICIPANTS_TEXT = '에디터 크루 15명 · 번개 10명';
+export const PARTICIPANTS_TEXT = '에디터 크루 15명 · 객원 에디터 10명';
 
-export const PERIOD_TEXT = '2026.09.24 - 2026.12.09';
+export const PERIOD_TEXT = '2026.09.24 - 2026.11.30';
 
 export const SEAT_DISTRIBUTION_BASE_SCREENS = 195;
 
@@ -25,13 +25,22 @@ export const SEAT_DISTRIBUTION: {
   {label: '확인 못 함', screens: 5, ratio: 2.6, color: '#D8D8DF'},
 ];
 
-export const ALL_BACKMOST_THEATERS: {name: string; screens: number}[] = [
+interface TheaterScreens {
+  name: string;
+  screens: number;
+}
+
+// Figma 처럼 '휠체어석이 있는 관 수' 많은 순 3곳만. 같은 수면 report.json 순서(가나다)를 유지한다(stable sort).
+const topThree = (theaters: TheaterScreens[]) =>
+  [...theaters].sort((a, b) => b.screens - a.screens).slice(0, 3);
+
+export const ALL_BACKMOST_THEATERS: TheaterScreens[] = topThree([
   {name: 'CGV 등촌', screens: 6},
   {name: 'CGV 방학', screens: 7},
   {name: 'CGV 신촌아트레온', screens: 6},
-];
+]);
 
-export const ALL_FRONTMOST_THEATERS: {name: string; screens: number}[] = [
+export const ALL_FRONTMOST_THEATERS: TheaterScreens[] = topThree([
   {name: 'CGV 강남', screens: 5},
   {name: 'CGV 구로', screens: 8},
   {name: 'CGV 대학로', screens: 5},
@@ -45,7 +54,7 @@ export const ALL_FRONTMOST_THEATERS: {name: string; screens: number}[] = [
   {name: 'CGV 중계', screens: 6},
   {name: 'CGV 천호', screens: 6},
   {name: 'CGV 홍대', screens: 6},
-];
+]);
 
 // report.json editorComments 의 tag 값(=극장 cardTags 첫 번째) 그대로. 색은 Figma 코멘트 태그 3종에서 가져왔다.
 export type EditorCommentTag =

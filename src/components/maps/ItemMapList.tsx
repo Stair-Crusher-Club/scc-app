@@ -10,6 +10,11 @@ import styled from 'styled-components/native';
 
 import attachDragToScroll from '@/components/maps/attachDragToScroll';
 import {CARD_LIST_HEIGHT} from '@/components/maps/constants';
+import {
+  PlaceListItem,
+  PlaceSpecialAccessibilityDtoAccessibilityTypeEnum,
+} from '@/generated-sources/openapi';
+import CgvCinemaCard from '@/screens/CgvConquestScreen/components/CgvCinemaCard';
 
 const {width} = Dimensions.get('window');
 const ITEM_RATIO = 0.9;
@@ -180,11 +185,26 @@ function Item<T extends {id: string}>({
   onPress?: (item: T) => void;
   ItemCard: React.FC<{item: T; onPress?: () => void}>;
 }) {
+  // 영화관 특수 접근성(이번 서울 CGV 대상) 장소는 어느 지도든 영화관 카드로(Figma 592:2472).
+  const cinemaItem = asCinemaPlaceItem(item);
   return (
     <ItemWrapper key={item.id}>
-      <ItemCard item={item} onPress={() => onPress?.(item)} />
+      {cinemaItem ? (
+        <CgvCinemaCard item={cinemaItem} onPress={() => onPress?.(item)} />
+      ) : (
+        <ItemCard item={item} onPress={() => onPress?.(item)} />
+      )}
     </ItemWrapper>
   );
+}
+
+function asCinemaPlaceItem(item: object): PlaceListItem | null {
+  const candidate = item as Partial<PlaceListItem>;
+  return candidate.place != null &&
+    candidate.specialAccessibility?.accessibilityType ===
+      PlaceSpecialAccessibilityDtoAccessibilityTypeEnum.Cinema
+    ? (candidate as PlaceListItem)
+    : null;
 }
 
 // Higher Order Function 의 타이핑이 제대로 먹지 않아 강제로 캐스팅 해준다.

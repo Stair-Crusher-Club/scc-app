@@ -17,6 +17,7 @@ import CinemaNotes from './CinemaNotes';
 import CinemaSectionHeader from './CinemaSectionHeader';
 import {
   CINEMA_SEAT_POSITION_LABEL,
+  CINEMA_SEAT_POSITION_TONE,
   groupScreensBySeatPosition,
 } from './cinemaSeatPosition';
 
@@ -49,12 +50,13 @@ export default function CinemaScreenSeats({
       <CinemaSectionHeader title="상영관별 휠체어석" updatedDate={latestDate} />
       {groups.map(group => {
         const label = CINEMA_SEAT_POSITION_LABEL[group.seatPosition];
+        const tone = CINEMA_SEAT_POSITION_TONE[group.seatPosition];
         const current =
           group.screens.find(s => s.name === selected[group.seatPosition]) ??
           group.screens[0];
         return (
           <Group key={group.seatPosition}>
-            <GroupLabel>{label}</GroupLabel>
+            <GroupLabel style={{color: tone.text}}>{label}</GroupLabel>
             <ChipRow>
               {group.screens.map(screen => {
                 const active = screen.name === current.name;
@@ -84,12 +86,38 @@ export default function CinemaScreenSeats({
                     ? `${current.name} (${current.floor})`
                     : current.name}
                 </ScreenTitle>
-                <Badge>
-                  <BadgeText>{label}</BadgeText>
+                <Badge style={{backgroundColor: tone.background}}>
+                  <BadgeText style={{color: tone.text}}>{label}</BadgeText>
                 </Badge>
               </ScreenTitleRow>
               <SeatText>{current.seatText}</SeatText>
-              {current.images.length > 0 ? (
+              {current.images.length === 1 ? (
+                // 사진 1장이면 카드 폭 가득(Figma IMAX 좌석 배치).
+                <SccPressable
+                  elementName="cinema_pdp_screen_photo"
+                  logParams={{image_index: 0}}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={
+                    current.images[0].caption ?? '상영관 사진'
+                  }
+                  onPress={() =>
+                    navigation.navigate('ImageZoomViewer', {
+                      imageUrls: [current.images[0].url],
+                      index: 0,
+                      types: [current.images[0].caption ?? ''],
+                    })
+                  }>
+                  <PhotoWrapper>
+                    <SccRemoteImage
+                      imageUrl={current.images[0].url}
+                      resizeMode="cover"
+                    />
+                  </PhotoWrapper>
+                  {current.images[0].caption ? (
+                    <PhotoCaption>{current.images[0].caption}</PhotoCaption>
+                  ) : null}
+                </SccPressable>
+              ) : current.images.length > 1 ? (
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -144,7 +172,6 @@ const GroupLabel = styled.Text`
   font-size: 12px;
   line-height: 16px;
   letter-spacing: -0.24px;
-  color: ${color.gray50};
 `;
 
 const ChipRow = styled.View`
@@ -201,14 +228,12 @@ const Badge = styled.View`
   padding-horizontal: 6px;
   border-radius: 4px;
   justify-content: center;
-  background-color: ${color.brand5};
 `;
 
 const BadgeText = styled.Text`
   font-family: ${font.pretendardMedium};
   font-size: 12px;
   line-height: 16px;
-  color: ${color.brandColor};
 `;
 
 const SeatText = styled.Text`
