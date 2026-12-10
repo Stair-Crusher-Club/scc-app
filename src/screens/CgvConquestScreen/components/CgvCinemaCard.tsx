@@ -8,7 +8,10 @@ import {font} from '@/constant/font';
 import {PlaceListItem} from '@/generated-sources/openapi';
 import {getPlaceCategoryLabel} from '@/models/Place';
 
-import {getDistrictFromAddress} from '../cgvConquestFilter';
+import {
+  getDistrictFromAddress,
+  stripCityFromAddress,
+} from '../cgvConquestFilter';
 
 // Figma 541:236(목록) — 이름/카테고리, 자치구 · floorText, cardTags, 사진 3장.
 // Figma 592:2472(지도 하단 카드) — 이름 16·카테고리/태그 없음·사진 95.
@@ -23,12 +26,12 @@ export default function CgvCinemaCard({
 }) {
   const isMap = variant === 'map';
   const cinemaData = item.specialAccessibility?.cinemaData;
-  const subtitle = [
-    getDistrictFromAddress(item.place.address),
-    cinemaData?.floorText,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  // 목록: 자치구 · floorText (541:236). 지도: 시·도 뺀 주소 (592:2472 "서대문구 신촌로 129", 층 표기 없음).
+  const subtitle = isMap
+    ? stripCityFromAddress(item.place.address)
+    : [getDistrictFromAddress(item.place.address), cinemaData?.floorText]
+        .filter(Boolean)
+        .join(' · ');
   const thumbnails = cinemaData?.thumbnailImageUrls.slice(0, 3) ?? [];
   return (
     <SccPressable

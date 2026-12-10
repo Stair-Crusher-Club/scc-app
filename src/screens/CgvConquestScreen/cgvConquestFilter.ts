@@ -13,6 +13,16 @@ export function getDistrictFromAddress(
   );
 }
 
+/** "서울 서대문구 신촌로 129" → "서대문구 신촌로 129" (첫 토큰이 시·도면 뺀다). */
+export function stripCityFromAddress(
+  address: string | null | undefined,
+): string {
+  const tokens = (address ?? '').trim().split(/\s+/);
+  return tokens.length > 1 && /(시|도)$|^서울$/.test(tokens[0])
+    ? tokens.slice(1).join(' ')
+    : tokens.join(' ');
+}
+
 // Figma 칩 '접근 쉬움' 에 대응하는 실제 cardTags 값. 적재 산출물에 '접근 쉬움' 태그는 없고, Figma 에서 '접근 쉬움'
 // 으로 묶인 코멘트(평지 이동·턱 없음)에 가장 가까운 태그가 이것이다(24곳 중 22곳 보유).
 const EASY_ACCESS_TAG = '입구 계단 없음';

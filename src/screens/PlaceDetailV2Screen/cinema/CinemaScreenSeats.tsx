@@ -95,7 +95,7 @@ export default function CinemaScreenSeats({
                   <SeatText>{current.seatText}</SeatText>
                 </ScreenTitleBlock>
                 {current.images.length === 1 ? (
-                  // 사진 1장이면 카드 폭 가득(Figma IMAX 좌석 배치).
+                  // 사진 1장이면 카드 폭 × 316:184 틀(Figma 596:3778 IMAX 좌석 배치), contain + 어두운 배경.
                   <SccPressable
                     elementName="cinema_pdp_screen_photo"
                     logParams={{image_index: 0}}
@@ -111,12 +111,17 @@ export default function CinemaScreenSeats({
                       })
                     }>
                     <PhotoItem>
-                      <PhotoWrapper>
+                      {/* 틀 높이를 먼저 확정한다. 높이 미지정(자동 높이)이면 원본 크기를 알기 전 뷰가 임시로
+                          거대한 높이(실측 886x142171px)로 깔리고, Android Glide 가 그 크기로 디코딩하다
+                          OutOfMemoryError → 회색 빈 상자(E2E B4). */}
+                      <SinglePhotoFrame>
                         <SccRemoteImage
                           imageUrl={current.images[0].url}
-                          resizeMode="cover"
+                          resizeMode="contain"
+                          wrapperBackgroundColor={null}
+                          style={{height: '100%'}}
                         />
-                      </PhotoWrapper>
+                      </SinglePhotoFrame>
                       {current.images[0].caption ? (
                         <PhotoCaption>{current.images[0].caption}</PhotoCaption>
                       ) : null}
@@ -261,6 +266,13 @@ const PhotoItem = styled.View`
 const PhotoWrapper = styled.View`
   border-radius: 8px;
   overflow: hidden;
+`;
+
+const SinglePhotoFrame = styled.View`
+  aspect-ratio: ${316 / 184};
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: ${color.gray90};
 `;
 
 const PhotoCaption = styled.Text`

@@ -6,6 +6,7 @@ import {
   applyCgvConquestFilter,
   EMPTY_CGV_CONQUEST_FILTER,
   getDistrictFromAddress,
+  stripCityFromAddress,
 } from './cgvConquestFilter';
 
 function cinema(
@@ -50,6 +51,21 @@ describe('getDistrictFromAddress', () => {
     expect(getDistrictFromAddress('서울특별시 중구 명동길 14')).toBe('중구');
     expect(getDistrictFromAddress('경기 성남시')).toBeNull();
     expect(getDistrictFromAddress(undefined)).toBeNull();
+  });
+});
+
+describe('stripCityFromAddress', () => {
+  it('첫 토큰이 시·도면 뺀다', () => {
+    expect(stripCityFromAddress('서울 서대문구 신촌로 129')).toBe(
+      '서대문구 신촌로 129',
+    );
+    expect(stripCityFromAddress('서울특별시 강남구 강남대로 438')).toBe(
+      '강남구 강남대로 438',
+    );
+    expect(stripCityFromAddress('서대문구 신촌로 129')).toBe(
+      '서대문구 신촌로 129',
+    );
+    expect(stripCityFromAddress(null)).toBe('');
   });
 });
 
