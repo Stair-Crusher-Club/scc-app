@@ -1,7 +1,13 @@
 import {useQuery} from '@tanstack/react-query';
 import {useAtomValue} from 'jotai';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {FlatList, ListRenderItemInfo, Share} from 'react-native';
+import {
+  FlatList,
+  ListRenderItemInfo,
+  Platform,
+  Share,
+  ViewStyle,
+} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import styled from 'styled-components/native';
 
@@ -294,8 +300,12 @@ export default function CgvConquestScreen({
             ) : null}
             <MapArea>
               {/* 지도는 뒤에 깔아 두고 모드 전환 시 재생성하지 않는다(저장리스트 화면과 같은 방식). */}
+              {/* 목록 모드에선 지도·카드 캐러셀을 접근성 트리에서 뺀다(aria-hidden → Android
+                  no-hide-descendants / iOS elementsHidden / 웹 aria-hidden). 웹은 opacity 0 이어도 텍스트가
+                  찾기(Ctrl+F)에 걸려 visibility:hidden 을 더한다 — 레이아웃 크기는 유지돼 지도 상태가 남는다. */}
               <MapAbsoluteContainer
-                style={viewMode === 'list' ? {opacity: 0} : undefined}
+                style={viewMode === 'list' ? HIDDEN_MAP_STYLE : undefined}
+                aria-hidden={viewMode === 'list'}
                 pointerEvents={viewMode === 'list' ? 'none' : 'auto'}>
                 <ItemMapView
                   ref={mapRef}
@@ -429,6 +439,12 @@ const MapRoundButton = styled(SccTouchableOpacity)`
   shadow-radius: 5px;
   elevation: 4;
 `;
+
+const HIDDEN_MAP_STYLE: ViewStyle =
+  Platform.OS === 'web'
+    ? // ViewStyle 에 visibility 가 없지만 react-native-web 은 CSS 로 그대로 낸다.
+      ({opacity: 0, visibility: 'hidden'} as ViewStyle)
+    : {opacity: 0};
 
 const MapAbsoluteContainer = styled.View`
   position: absolute;
