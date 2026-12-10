@@ -5,6 +5,7 @@ import {FlatList, ListRenderItemInfo, Share} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import styled from 'styled-components/native';
 
+import IcX from '@/assets/icon/ic_x_black.svg';
 import {currentLocationAtom} from '@/atoms/Location';
 import BookmarkIcon from '@/assets/icon/ic_bookmark.svg';
 import CheckColoredIcon from '@/assets/icon/ic_check_colored.svg';
@@ -263,6 +264,8 @@ export default function CgvConquestScreen({
               : 'cgv_conquest_list_toggle'
           }
           closeElementName="cgv_conquest_close"
+          // Figma 541:3 "icon / close": 24 박스에 14 X(5→19), 선 1.5.
+          closeIcon={IcX}
           closeIconSize={24}
         />
         {placeListId === '' ? (

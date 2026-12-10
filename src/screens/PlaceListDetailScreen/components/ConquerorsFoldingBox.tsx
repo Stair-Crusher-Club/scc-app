@@ -8,6 +8,7 @@ import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import {PlaceListConquerorsDto} from '@/generated-sources/openapi';
 import {useMyNicknameFirst} from '@/hooks/useMyNicknameFirst';
+import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 // Figma 412:8375(최종본) 「함께 정복한 사람들」 폴딩 박스 — 제목 행(가운데, chevron 24) + 닉네임 문단. 접힘 = 제목 행만.
 export default function ConquerorsFoldingBox({
@@ -47,7 +48,10 @@ export default function ConquerorsFoldingBox({
       </SccPressable>
       {isExpanded ? (
         <Nicknames $isCgvConquest={isCgvConquest}>
-          {nicknames.join(' · ')}
+          {isCgvConquest
+            ? // Figma 541:3: 가운뎃점은 앞 닉네임에 붙어 줄 끝에 남는다(NBSP).
+              keepWordsTogether(nicknames.join('\u00a0· '))
+            : nicknames.join(' · ')}
         </Nicknames>
       ) : null}
     </Container>

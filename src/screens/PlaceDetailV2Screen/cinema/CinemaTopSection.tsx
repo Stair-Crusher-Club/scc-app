@@ -8,6 +8,7 @@ import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import {CinemaAccessibilityDto} from '@/generated-sources/openapi';
 import useNavigation from '@/navigation/useNavigation';
+import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 const HERO_IMAGE_SIZE = 200;
 
@@ -51,7 +52,7 @@ export default function CinemaTopSection({
           {cinema.summaryLines.map((line, index) => (
             <SummaryLine key={index}>
               <Bullet>•</Bullet>
-              <SummaryText>{line}</SummaryText>
+              <SummaryText>{keepWordsTogether(line)}</SummaryText>
             </SummaryLine>
           ))}
         </SummaryBox>
