@@ -3857,7 +3857,7 @@ export interface HomeQuickActionChallengeDto {
      */
     'hasUnconqueredPlaceNearby': boolean;
     /**
-     * deprecated — 항상 null. 정복 완료 카드는 HomeQuickActionDto.cards(QUICK_ACTION 배너)로 전체 유저에게 내려간다. 구버전 앱 호환용으로 필드만 남긴다. 
+     * deprecated — 구버전 앱 호환용. 정복 완료 카드는 HomeQuickActionDto.cards(QUICK_ACTION 배너)로 전체 유저에게 내려간다. 서버는 미완료 챌린지가 없을 때 완료 챌린지와 이 값을 채워 주고, 새 앱은 이 값이 있는 challenge 를 그리지 않는다. 
      * @type {string}
      * @memberof HomeQuickActionChallengeDto
      * @deprecated
