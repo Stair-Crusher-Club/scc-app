@@ -50,7 +50,7 @@ const CONQUER_SPRITE = {
 const TOOLTIP_VISIBLE_MS = 4000;
 
 export default function QuickMenuSection({
-  challenge,
+  challenge: rawChallenge,
   cards,
 }: {
   /** 홈 quick action 카드+툴팁 데이터. `getHomeScreenData` 응답의 `quickAction.challenge`
@@ -62,6 +62,9 @@ export default function QuickMenuSection({
 }) {
   const navigation = useNavigation();
   const setSearchMode = useSetAtom(searchModeAtom);
+  // 서버가 구버전 앱 호환용으로 정복 완료 챌린지(completedCardImageUrl)를 challenge 에 다시 채워 줄 수 있다.
+  // 이 앱은 완료 카드를 cards 로 그리므로, 그런 challenge 는 진행 카드·툴팁 모두 그리지 않는다(중복 방지).
+  const challenge = rawChallenge?.completedCardImageUrl ? null : rawChallenge;
 
   // 지도로 바로 보내되 챌린지 상세를 아래에 깔아, 지도를 닫으면 홈이 아니라 상세로 떨어지게 한다.
   // 이 컴포넌트는 Main 탭 네비게이터 안이라 useNavigation() 은 **탭** 네비게이터를 준다.
