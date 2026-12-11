@@ -9,12 +9,17 @@ import {SccPressable} from '@/components/SccPressable';
 import SccRemoteImage from '@/components/SccRemoteImage';
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
-import {HomeQuickActionChallengeDto} from '@/generated-sources/openapi';
+import {
+  HomeBannerDto,
+  HomeQuickActionChallengeDto,
+} from '@/generated-sources/openapi';
 import {LogParamsProvider} from '@/logging/LogParamsProvider';
 import useNavigation from '@/navigation/useNavigation';
 import ChallengeProgressBar from '@/screens/ChallengeDetailScreen/components/ChallengeProgressBar';
 import {buildChallengeMapRoutes} from '@/screens/HomeScreenV2/sections/challengeMapRoutes';
 import {searchModeAtom} from '@/screens/SearchScreen/atoms';
+import {openAppDeepLink} from '@/utils/appLinkNavigation';
+import {isAppDeepLink} from '@/utils/deepLinkUtils';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const CARD_HORIZONTAL_PADDING = 20;
@@ -45,15 +50,21 @@ const CONQUER_SPRITE = {
 const TOOLTIP_VISIBLE_MS = 4000;
 
 export default function QuickMenuSection({
-  challenge,
+  challenge: rawChallenge,
+  cards,
 }: {
   /** 홈 quick action 카드+툴팁 데이터. `getHomeScreenData` 응답의 `quickAction.challenge`
    * 그대로 — 서버가 카드와 툴팁 노출 여부(hasUnconqueredPlaceNearby)를 같은 챌린지 기준으로
    * 함께 판정해 내려준다. */
   challenge: HomeQuickActionChallengeDto | null | undefined;
+  /** 정복 완료 카드 등 통이미지 카드(`quickAction.cards`). 로그인 여부와 무관하게 서버가 순서대로 내려준다. */
+  cards: HomeBannerDto[];
 }) {
   const navigation = useNavigation();
   const setSearchMode = useSetAtom(searchModeAtom);
+  // 서버가 구버전 앱 호환용으로 정복 완료 챌린지(completedCardImageUrl)를 challenge 에 다시 채워 줄 수 있다.
+  // 이 앱은 완료 카드를 cards 로 그리므로, 그런 challenge 는 진행 카드·툴팁 모두 그리지 않는다(중복 방지).
+  const challenge = rawChallenge?.completedCardImageUrl ? null : rawChallenge;
 
   // 지도로 바로 보내되 챌린지 상세를 아래에 깔아, 지도를 닫으면 홈이 아니라 상세로 떨어지게 한다.
   // 이 컴포넌트는 Main 탭 네비게이터 안이라 useNavigation() 은 **탭** 네비게이터를 준다.
@@ -105,6 +116,18 @@ export default function QuickMenuSection({
 
   const goToConquer = () => {
     navigation.navigate('SearchUnconqueredPlaces', {});
+  };
+
+  // 메인 배너와 같은 이동 규칙: 앱 딥링크면 앱 화면, 아니면 웹뷰.
+  const openCard = (card: HomeBannerDto) => {
+    if (isAppDeepLink(card.clickPageUrl)) {
+      openAppDeepLink(card.clickPageUrl, navigation);
+    } else {
+      navigation.navigate('Webview', {
+        fixedTitle: card.clickPageTitle,
+        url: card.clickPageUrl,
+      });
+    }
   };
 
   return (
@@ -176,54 +199,52 @@ export default function QuickMenuSection({
                 offset={-12}
               />
             )}
-            {challenge.completedCardImageUrl ? (
-              // 운영이 올린 정복 완료 카드 통이미지(모서리 투명) — 카드 전체가 탭 영역.
-              // 정복률과 무관하게 이미지가 설정돼 있으면 항상 완료 카드다(정보 삭제로 정복 수가 줄어도 뒤집히지 않게).
-              <SccPressable
-                elementName="home_v2_ctpl_challenge_conquest_complete_card"
-                accessibilityRole="button"
-                accessibilityLabel={`${challenge.displayName} 정복완료! 확인하기`}
-                onPress={() =>
-                  navigation.navigate('ChallengeConquestComplete', {
-                    challengeId: challenge.challengeId,
-                  })
-                }>
-                {/* contain: Glide centerCrop 함정 회피. 배경 null: 투명 모서리에 회색이 비치지 않게. */}
-                <SccRemoteImage
-                  imageUrl={challenge.completedCardImageUrl}
-                  resizeMode="contain"
-                  wrapperBackgroundColor={null}
+            <SccPressable
+              elementName="home_v2_ctpl_challenge_card"
+              onPress={() => goToChallengeMap(challenge.challengeId)}>
+              <ChallengeCard>
+                <ChallengeCardHeader>
+                  <ChallengeCardTitle numberOfLines={2}>
+                    {`${challenge.displayName} 정복하기`}
+                  </ChallengeCardTitle>
+                  <ChallengeCardCount>
+                    <ChallengeCardCountNumber>
+                      {challenge.contributionsCount}
+                    </ChallengeCardCountNumber>
+                    <ChallengeCardCountGoal>
+                      {` /${challenge.goal} 곳`}
+                    </ChallengeCardCountGoal>
+                  </ChallengeCardCount>
+                </ChallengeCardHeader>
+                <ChallengeProgressBar
+                  size="home"
+                  contributionsCount={challenge.contributionsCount}
+                  goal={challenge.goal}
+                  milestones={challenge.milestones}
                 />
-              </SccPressable>
-            ) : (
-              <SccPressable
-                elementName="home_v2_ctpl_challenge_card"
-                onPress={() => goToChallengeMap(challenge.challengeId)}>
-                <ChallengeCard>
-                  <ChallengeCardHeader>
-                    <ChallengeCardTitle numberOfLines={2}>
-                      {`${challenge.displayName} 정복하기`}
-                    </ChallengeCardTitle>
-                    <ChallengeCardCount>
-                      <ChallengeCardCountNumber>
-                        {challenge.contributionsCount}
-                      </ChallengeCardCountNumber>
-                      <ChallengeCardCountGoal>
-                        {` /${challenge.goal} 곳`}
-                      </ChallengeCardCountGoal>
-                    </ChallengeCardCount>
-                  </ChallengeCardHeader>
-                  <ChallengeProgressBar
-                    size="home"
-                    contributionsCount={challenge.contributionsCount}
-                    goal={challenge.goal}
-                    milestones={challenge.milestones}
-                  />
-                </ChallengeCard>
-              </SccPressable>
-            )}
+              </ChallengeCard>
+            </SccPressable>
           </View>
         )}
+        {cards.map((card, index) => (
+          <SccPressable
+            key={card.id}
+            elementName="home_v2_quick_action_card"
+            logParams={{banner_key: card.loggingKey, index}}
+            accessibilityRole="button"
+            accessibilityLabel={card.clickPageTitle}
+            onPress={() => openCard(card)}>
+            {/* Figma 479:380: 350x110, radius 12 — 틀을 350:110 으로 고정하고, 통이미지는 contain
+                (Glide centerCrop 함정 회피). */}
+            <QuickActionCardImageWrapper>
+              <SccRemoteImage
+                imageUrl={card.imageUrl}
+                resizeMode="contain"
+                wrapperBackgroundColor={null}
+              />
+            </QuickActionCardImageWrapper>
+          </SccPressable>
+        ))}
       </Container>
     </LogParamsProvider>
   );
@@ -234,6 +255,12 @@ const Container = styled.View`
   padding-bottom: 20px;
   padding-horizontal: 20px;
   gap: 12px;
+`;
+
+const QuickActionCardImageWrapper = styled.View`
+  aspect-ratio: ${350 / 110};
+  border-radius: 12px;
+  overflow: hidden;
 `;
 
 const CardsRow = styled.View`

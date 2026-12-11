@@ -29,12 +29,18 @@ import MarkerBbucleRoadBaseballOnRaw from '@/assets/icon/ic_marker_bbucle_baseba
 import MarkerBbucleRoadBaseballOffRaw from '@/assets/icon/ic_marker_bbucle_baseball_off.svg.txt';
 import MarkerBbucleRoadConcertOnRaw from '@/assets/icon/ic_marker_bbucle_concert_on.svg.txt';
 import MarkerBbucleRoadConcertOffRaw from '@/assets/icon/ic_marker_bbucle_concert_off.svg.txt';
+import MarkerCinemaOnRaw from '@/assets/icon/ic_marker_cinema_on.svg.txt';
+import MarkerCinemaOffRaw from '@/assets/icon/ic_marker_cinema_off.svg.txt';
 
 export function getMarkerSvg(
   icon: MarkerIcon,
   isFocused: boolean,
   hasReview: boolean,
 ) {
+  // 특수 핀(뿌클로드·영화관): 리뷰 변형·레벨 색 치환 없음 (Figma 482:917 off / 482:918 on)
+  if (icon === 'cinema') {
+    return isFocused ? MarkerCinemaOnRaw : MarkerCinemaOffRaw;
+  }
   // BbucleRoad markers (no review variant)
   if (icon === 'bbucle_road_baseball') {
     return isFocused

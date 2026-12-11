@@ -53,3 +53,49 @@ describe('toPlaceMarkerItem customMarkerIcon', () => {
     expect(marker.markerIcon).toEqual({icon: 'cafe', level: '3'});
   });
 });
+
+describe('toPlaceMarkerItem CINEMA', () => {
+  const cinema = (overrides: Partial<PlaceListItem> = {}) =>
+    itemOf({
+      place: {
+        id: 'PLC_2',
+        name: 'CGV 강남',
+        address: '서울 강남구',
+        category: 'CINEMA',
+      } as PlaceListItem['place'],
+      ...overrides,
+    });
+
+  it('특수 접근성 CINEMA(이번 서울 CGV 대상)는 팝콘 핀, 레벨 색 없음', () => {
+    const marker = toPlaceMarkerItem(
+      cinema({specialAccessibility: {accessibilityType: 'CINEMA'}}),
+    );
+    expect(marker.markerIcon).toEqual({icon: 'cinema', level: 'none'});
+  });
+
+  it('category CINEMA 만인 일반 영화관은 default 핀 + 접근 레벨 색', () => {
+    expect(toPlaceMarkerItem(cinema()).markerIcon).toEqual({
+      icon: 'default',
+      level: '3',
+    });
+  });
+
+  it('뿌클로드는 기존처럼 뿌클로드 핀, 레벨 색 없음', () => {
+    const marker = toPlaceMarkerItem(
+      itemOf({
+        specialAccessibility: {
+          accessibilityType: 'BBUCLE_ROAD',
+          bbucleRoadData: {
+            bbucleRoadType: 'BASEBALL_STADIUM',
+          } as NonNullable<
+            PlaceListItem['specialAccessibility']
+          >['bbucleRoadData'],
+        },
+      }),
+    );
+    expect(marker.markerIcon).toEqual({
+      icon: 'bbucle_road_baseball',
+      level: 'none',
+    });
+  });
+});

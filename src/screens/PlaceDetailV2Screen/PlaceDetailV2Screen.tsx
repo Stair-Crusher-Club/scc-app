@@ -27,6 +27,7 @@ import {
   PlaceDoorDirectionTypeDto,
   PlaceListItem,
   PlaceSpecialAccessibilityDto,
+  PlaceSpecialAccessibilityDtoAccessibilityTypeEnum,
   PlaceListNameChipDto,
   ReportAccessibilityPostRequest,
   ReportTargetTypeDto,
@@ -72,6 +73,7 @@ import V2BottomBar from './components/V2BottomBar';
 import V2ThumbnailRow from './components/V2ThumbnailRow';
 import AiSummarySection from './components/AiSummarySection';
 import PlaceDetailRegistrationSheet from './components/PlaceDetailRegistrationSheet';
+import CinemaDetailContent from './cinema/CinemaDetailContent';
 
 export interface PlaceDetailV2ScreenParams {
   placeInfo:
@@ -905,6 +907,11 @@ export default function PlaceDetailV2Screen({
     }
   };
 
+  // spec R5 — 영화관은 전용 본문(CinemaDetailContent). 헤더·하단바는 공용.
+  const isCinema =
+    data?.specialAccessibility?.accessibilityType ===
+    PlaceSpecialAccessibilityDtoAccessibilityTypeEnum.Cinema;
+
   const showFeedbackSection =
     accessibilityPost &&
     (accessibilityPost?.placeAccessibility ||
@@ -935,96 +942,105 @@ export default function PlaceDetailV2Screen({
             showTitle={showAppBarTitle}
             onBack={() => navigation.goBack()}
           />
-          <ScrollView
-            ref={scrollViewRef}
-            style={{flex: 1}}
-            scrollEventThrottle={16}
-            onScroll={handleScroll}
-            onLayout={e => setScrollViewHeight(e.nativeEvent.layout.height)}
-            stickyHeaderIndices={[1]}>
-            <SummarySectionContainer>
-              <V2SummarySection
-                place={place}
-                accessibilityScore={data?.accessibilityScore}
-                accessibility={accessibilityPost}
-                reviewCount={(reviewPost ?? []).length}
-                placeListNameChips={data?.placeListNameChips ?? undefined}
-                onNameLayout={handleNameLayout}
-              />
-              <AiSummarySection
-                placeId={placeId}
-                aiSummary={accessibilityPost?.aiSummary}
-                onPressSourceTab={sourceTab => {
-                  handleTabChange(
-                    sourceTab === AiSummarySourceTabDto.Review
-                      ? 'review'
-                      : 'accessibility',
-                  );
-                  // 요약 섹션(상단)에서 눌렀을 땐 탭바가 아직 화면 아래에 있으므로,
-                  // 탭 내용이 화면을 채우도록 탭바 상단으로 스크롤한다.
-                  requestAnimationFrame(() =>
-                    scrollViewRef.current?.scrollTo({
-                      y: tabBarYRef.current,
-                      animated: true,
-                    }),
-                  );
-                }}
-              />
-              <V2ThumbnailRow
-                accessibility={accessibilityPost}
-                reviews={reviewPost ?? []}
-                toiletReviews={toiletPost ?? []}
-              />
-            </SummarySectionContainer>
-
-            {/* Tab Bar + Chip Bar — combined sticky header at index 1 */}
-            <View
-              onLayout={e => {
-                tabBarYRef.current = e.nativeEvent.layout.y;
-                setStickyHeaderHeight(e.nativeEvent.layout.height);
-              }}>
-              <V2TabBar
-                items={TAB_ITEMS}
-                current={currentTab}
-                onChange={handleTabChange}
-              />
-              {showChipBar && (
-                <V2ChipBar
-                  chips={chips}
-                  activeIndex={activeChipIndex}
-                  onChipPress={handleChipPress}
-                />
-              )}
-            </View>
-
-            {/* Tab Content — minHeight prevents layout jump when switching to short tabs.
-                BottomPadding(110px) is outside this View, so subtract it to prevent over-scroll. */}
-            <View
-              onLayout={e => {
-                tabContentYRef.current = e.nativeEvent.layout.y;
-              }}
-              style={{
-                minHeight:
-                  scrollViewHeight > 0
-                    ? scrollViewHeight - (stickyHeaderHeight || 41) - 110
-                    : 0,
-                backgroundColor:
-                  currentTab !== 'home' ? color.gray5 : color.white,
-              }}>
-              {renderTabContent()}
-
-              {/* Feedback Section (삭제 기능) - 홈 탭에서만 표시 */}
-              {showFeedbackSection && currentTab === 'home' && (
-                <PlaceDetailFeedbackSection
-                  placeId={placeId}
+          {isCinema ? (
+            <CinemaDetailContent
+              place={place}
+              onPressDirections={() => setShowNavigationBottomSheet(true)}
+              onScroll={handleScroll}
+              onNameLayout={handleNameLayout}
+            />
+          ) : (
+            <ScrollView
+              ref={scrollViewRef}
+              style={{flex: 1}}
+              scrollEventThrottle={16}
+              onScroll={handleScroll}
+              onLayout={e => setScrollViewHeight(e.nativeEvent.layout.height)}
+              stickyHeaderIndices={[1]}>
+              <SummarySectionContainer>
+                <V2SummarySection
+                  place={place}
+                  accessibilityScore={data?.accessibilityScore}
                   accessibility={accessibilityPost}
+                  reviewCount={(reviewPost ?? []).length}
+                  placeListNameChips={data?.placeListNameChips ?? undefined}
+                  onNameLayout={handleNameLayout}
                 />
-              )}
-            </View>
+                <AiSummarySection
+                  placeId={placeId}
+                  aiSummary={accessibilityPost?.aiSummary}
+                  onPressSourceTab={sourceTab => {
+                    handleTabChange(
+                      sourceTab === AiSummarySourceTabDto.Review
+                        ? 'review'
+                        : 'accessibility',
+                    );
+                    // 요약 섹션(상단)에서 눌렀을 땐 탭바가 아직 화면 아래에 있으므로,
+                    // 탭 내용이 화면을 채우도록 탭바 상단으로 스크롤한다.
+                    requestAnimationFrame(() =>
+                      scrollViewRef.current?.scrollTo({
+                        y: tabBarYRef.current,
+                        animated: true,
+                      }),
+                    );
+                  }}
+                />
+                <V2ThumbnailRow
+                  accessibility={accessibilityPost}
+                  reviews={reviewPost ?? []}
+                  toiletReviews={toiletPost ?? []}
+                />
+              </SummarySectionContainer>
 
-            {/* Bottom padding — 하단 바에 가려지는 영역 보정 (tab content 밖으로 이동하여 배경색 상속 방지) */}
-            <BottomPadding />
-          </ScrollView>
+              {/* Tab Bar + Chip Bar — combined sticky header at index 1 */}
+              <View
+                onLayout={e => {
+                  tabBarYRef.current = e.nativeEvent.layout.y;
+                  setStickyHeaderHeight(e.nativeEvent.layout.height);
+                }}>
+                <V2TabBar
+                  items={TAB_ITEMS}
+                  current={currentTab}
+                  onChange={handleTabChange}
+                />
+                {showChipBar && (
+                  <V2ChipBar
+                    chips={chips}
+                    activeIndex={activeChipIndex}
+                    onChipPress={handleChipPress}
+                  />
+                )}
+              </View>
+
+              {/* Tab Content — minHeight prevents layout jump when switching to short tabs.
+                BottomPadding(110px) is outside this View, so subtract it to prevent over-scroll. */}
+              <View
+                onLayout={e => {
+                  tabContentYRef.current = e.nativeEvent.layout.y;
+                }}
+                style={{
+                  minHeight:
+                    scrollViewHeight > 0
+                      ? scrollViewHeight - (stickyHeaderHeight || 41) - 110
+                      : 0,
+                  backgroundColor:
+                    currentTab !== 'home' ? color.gray5 : color.white,
+                }}>
+                {renderTabContent()}
+
+                {/* Feedback Section (삭제 기능) - 홈 탭에서만 표시 */}
+                {showFeedbackSection && currentTab === 'home' && (
+                  <PlaceDetailFeedbackSection
+                    placeId={placeId}
+                    accessibility={accessibilityPost}
+                  />
+                )}
+              </View>
+
+              {/* Bottom padding — 하단 바에 가려지는 영역 보정 (tab content 밖으로 이동하여 배경색 상속 방지) */}
+              <BottomPadding />
+            </ScrollView>
+          )}
         </GestureHandlerRootView>
 
         {/* 상단 액션버튼이 사라지면서 하단 navbar를 항상 노출 (스크롤 게이팅 제거) */}

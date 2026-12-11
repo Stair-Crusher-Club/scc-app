@@ -1,4 +1,5 @@
 import React from 'react';
+import {SvgProps} from 'react-native-svg';
 import styled from 'styled-components/native';
 
 import CloseIcon from '@/assets/icon/close.svg';
@@ -17,6 +18,8 @@ interface ListMapHeaderProps {
   closeElementName: string;
   /** 닫기 아이콘 크기. 저장리스트 시안은 16, 남은 매장 시안(166:7119)은 24다. */
   closeIconSize?: number;
+  /** 닫기 아이콘 에셋. 기본은 16 박스 X(close.svg). */
+  closeIcon?: React.ComponentType<SvgProps>;
 }
 
 export default function ListMapHeader({
@@ -27,6 +30,7 @@ export default function ListMapHeader({
   toggleElementName,
   closeElementName,
   closeIconSize = 16,
+  closeIcon: CloseIconComponent = CloseIcon,
 }: ListMapHeaderProps) {
   return (
     <HeaderRow $isMapMode={viewMode === 'map'}>
@@ -49,7 +53,7 @@ export default function ListMapHeader({
         activeOpacity={0.8}
         hitSlop={14}
         onPress={onClose}>
-        <CloseIcon
+        <CloseIconComponent
           width={closeIconSize}
           height={closeIconSize}
           color={color.black}

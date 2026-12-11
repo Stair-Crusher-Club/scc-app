@@ -24,7 +24,7 @@ import ToiletLayerIcon from '@/assets/icon/ic_toilet.svg';
 import RedoIcon from '@/assets/icon/ic_redo.svg';
 import {currentLocationAtom} from '@/atoms/Location';
 import ItemMap, {MarkerIconOverride} from '@/components/maps/ItemMap';
-import ItemMapList from '@/components/maps/ItemMapList';
+import ItemMapList, {MapCardLayout} from '@/components/maps/ItemMapList';
 import {CARD_LIST_HEIGHT} from '@/components/maps/constants';
 import {MapViewHandle} from '@/components/maps/MapView';
 import {MarkerItem} from '@/components/maps/MarkerItem.ts';
@@ -91,6 +91,10 @@ type ItemMapViewProps<T extends MarkerItem> = {
   AboveCardsSlot?: React.FC<{focusedItem: T | null; isScrolling: boolean}>;
   /** CTPL(정복 대상 장소 목록) 전용 브랜드 마커. ItemMap 에 그대로 전달한다. */
   markerIconOverride?: (item: T) => MarkerIconOverride | undefined;
+  /** 화면 전용 카드 캐러셀 치수(카드 폭·간격·밴드 높이). 없으면 공용 기본값. */
+  cardLayout?: MapCardLayout;
+  /** 현위치·화장실 플로팅 버튼의 오른쪽 여백. 기본 20. */
+  floatingButtonRightMargin?: number;
 };
 
 const SINGLE_CARD_WIDTH = Math.round(Dimensions.get('window').width * 0.9) - 10;
@@ -113,6 +117,8 @@ const FRefInputComp = <T extends MarkerItem>(
     showToiletLayerToggle,
     AboveCardsSlot,
     markerIconOverride,
+    cardLayout,
+    floatingButtonRightMargin,
   }: ItemMapViewProps<T>,
   ref: ForwardedRef<ItemMapViewHandle<T>>,
 ) => {
@@ -349,6 +355,10 @@ const FRefInputComp = <T extends MarkerItem>(
   // 플로팅 버튼 아래에 카드(캐러셀/overlay)가 깔리는지. 없으면 버튼 아래가 곧 navbar 다.
   const hasContentBelowButtons = showOverlayCard || items.length > 0;
   const cardBottomInset = Math.max(insets.bottom, CARD_MIN_BOTTOM_GAP);
+  const floatingRightStyle =
+    floatingButtonRightMargin != null
+      ? {marginRight: floatingButtonRightMargin}
+      : undefined;
 
   return (
     <Container>
@@ -375,7 +385,11 @@ const FRefInputComp = <T extends MarkerItem>(
         mapPadding={{
           top: 100, // 이 지역 재검색 버튼 높이를 하드코딩으로 고려, 차후 수정 필요
           right: 30,
-          bottom: cardBottomInset + CARD_LIST_HEIGHT + 30 + tabBarHeight,
+          bottom:
+            cardBottomInset +
+            (cardLayout?.height ?? CARD_LIST_HEIGHT) +
+            30 +
+            tabBarHeight,
           left: 30,
         }}
         logoPosition="leftBottom"
@@ -416,7 +430,8 @@ const FRefInputComp = <T extends MarkerItem>(
             elementName="map_toilet_layer_toggle"
             activeOpacity={0.7}
             onPress={onToiletLayerToggle}
-            active={!!toiletLayerActive}>
+            active={!!toiletLayerActive}
+            style={floatingRightStyle}>
             <ToiletLayerIcon
               width={24}
               height={24}
@@ -427,7 +442,8 @@ const FRefInputComp = <T extends MarkerItem>(
         <MyLocationButton
           elementName="map_my_location_button"
           onPress={onMyLocationPress}
-          activeOpacity={0.7}>
+          activeOpacity={0.7}
+          style={floatingRightStyle}>
           <MyLocationIcon width={24} height={24} />
         </MyLocationButton>
         {showOverlayCard ? (
@@ -475,6 +491,7 @@ const FRefInputComp = <T extends MarkerItem>(
                 }
                 onScrollStateChange={setIsCardListScrolling}
                 ItemCard={ItemCard}
+                cardLayout={cardLayout}
               />
             </CardBand>
           )

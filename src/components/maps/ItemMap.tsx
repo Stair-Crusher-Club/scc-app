@@ -201,7 +201,8 @@ export default function ItemMap<T extends MarkerItem>({
         lng: item.location?.lng ?? 0,
       },
       captionText: item.displayName,
-      captionTextSize: 14,
+      // Figma 482:926 팝콘 핀 라벨은 12(Bold). 그 외 핀은 기존 14.
+      captionTextSize: item.markerIcon?.icon === 'cinema' ? 12 : 14,
       isHideCollidedMarkers: false,
       isHideCollidedSymbols: true,
       isHideCollidedCaptions: true,

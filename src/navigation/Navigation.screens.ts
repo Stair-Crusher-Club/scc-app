@@ -14,6 +14,9 @@ import CameraScreen from '@/screens/CameraScreen/CameraScreen';
 import ChallengeConquerTargetPlacesScreen, {
   ChallengeConquerTargetPlacesScreenParams,
 } from '@/screens/ChallengeConquerTargetPlacesScreen';
+import CgvConquestScreen, {
+  CgvConquestScreenParams,
+} from '@/screens/CgvConquestScreen';
 import ChallengeConquestCompleteScreen, {
   ChallengeConquestCompleteScreenParams,
 } from '@/screens/ChallengeConquestCompleteScreen';
@@ -245,6 +248,11 @@ export const MainNavigationScreens: {
     options: {headerShown: false},
   },
   {
+    name: 'CgvConquest',
+    component: CgvConquestScreen,
+    options: {headerShown: false, freezeOnBlur: true},
+  },
+  {
     name: 'ProfileEditor',
     component: ProfileEditorScreen,
     options: {headerShown: true, headerTitle: '프로필 수정'},
@@ -451,6 +459,7 @@ export type ScreenParams = {
   ChallengeDetail: ChallengeDetailScreenParams;
   ChallengeConquerTargetPlaces: ChallengeConquerTargetPlacesScreenParams;
   ChallengeConquestComplete: ChallengeConquestCompleteScreenParams;
+  CgvConquest: CgvConquestScreenParams;
 
   // 메뉴 탭
   Menu: undefined;

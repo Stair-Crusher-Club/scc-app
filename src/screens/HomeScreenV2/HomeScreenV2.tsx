@@ -566,7 +566,10 @@ const HomeScreenV2 = ({navigation}: any) => {
               <CategoryChipSection />
             </InnerContainer>
             <WhiteCard onLayout={handleWhiteCardLayout}>
-              <QuickMenuSection challenge={homeData?.quickAction?.challenge} />
+              <QuickMenuSection
+                challenge={homeData?.quickAction?.challenge}
+                cards={homeData?.quickAction?.cards ?? []}
+              />
               <ArticleSection />
               <MainBannerSection
                 banners={homeData?.mainBanners ?? []}

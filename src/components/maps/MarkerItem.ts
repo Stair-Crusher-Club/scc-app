@@ -3,6 +3,7 @@ import {match} from 'ts-pattern';
 import {
   BbucleRoadAccessibilityDtoBbucleRoadTypeEnum,
   PlaceListItem,
+  PlaceSpecialAccessibilityDtoAccessibilityTypeEnum,
 } from '@/generated-sources/openapi';
 import {getPlaceAccessibilityScore} from '@/utils/accessibilityCheck';
 
@@ -28,7 +29,8 @@ export type MarkerIcon =
   | 'default'
   | 'toilet'
   | 'bbucle_road_baseball'
-  | 'bbucle_road_concert';
+  | 'bbucle_road_concert'
+  | 'cinema';
 
 export type MarkerLevel =
   | '0'
@@ -43,18 +45,28 @@ export type MarkerLevel =
 export function toPlaceMarkerItem(
   item: PlaceListItem,
 ): MarkerItem & PlaceListItem {
-  const bbucleRoadData = item.specialAccessibility?.bbucleRoadData;
-  const bbucleIcon: MarkerIcon | undefined = bbucleRoadData
+  // 특수 접근성 핀(뿌클로드·이번 서울 CGV 대상 영화관 팝콘). 일반 영화관(category CINEMA)은 카테고리 핀 그대로다.
+  const specialAccessibility = item.specialAccessibility;
+  const specialIcon: MarkerIcon | undefined = specialAccessibility
     ? (() => {
-        switch (bbucleRoadData.bbucleRoadType) {
-          case BbucleRoadAccessibilityDtoBbucleRoadTypeEnum.BaseballStadium:
-            return 'bbucle_road_baseball' as const;
-          case BbucleRoadAccessibilityDtoBbucleRoadTypeEnum.ConcertHall:
-            return 'bbucle_road_concert' as const;
-          default: {
-            const _exhaustiveCheck: never = bbucleRoadData.bbucleRoadType;
-            return _exhaustiveCheck;
-          }
+        const type = specialAccessibility.accessibilityType;
+        switch (type) {
+          case PlaceSpecialAccessibilityDtoAccessibilityTypeEnum.BbucleRoad:
+            return match(specialAccessibility.bbucleRoadData?.bbucleRoadType)
+              .with(
+                BbucleRoadAccessibilityDtoBbucleRoadTypeEnum.BaseballStadium,
+                () => 'bbucle_road_baseball' as const,
+              )
+              .with(
+                BbucleRoadAccessibilityDtoBbucleRoadTypeEnum.ConcertHall,
+                () => 'bbucle_road_concert' as const,
+              )
+              .with(undefined, () => undefined)
+              .exhaustive();
+          case PlaceSpecialAccessibilityDtoAccessibilityTypeEnum.Cinema:
+            return 'cinema' as const;
+          default:
+            return type satisfies never;
         }
       })()
     : undefined;
@@ -64,13 +76,26 @@ export function toPlaceMarkerItem(
   const isUnregisteredBrandPlace =
     customMarkerIcon != null && !item.hasPlaceAccessibility;
 
+  const brandMarkerIcon =
+    customMarkerIcon != null && item.hasPlaceAccessibility
+      ? customMarkerIcon
+      : undefined;
+  // 우선순위: 미등록 브랜드(회색 점) > 특수 접근성 핀 > 카테고리. 등록 브랜드는 ItemMap 이 brandMarkerIcon 으로 덮는다.
+  const icon: MarkerIcon = isUnregisteredBrandPlace
+    ? 'default'
+    : (specialIcon ??
+      match<string | undefined, MarkerIcon>(item.place.category)
+        .with('RESTAURANT', () => 'rest')
+        .with('CAFE', () => 'cafe')
+        .with('CONVENIENCE_STORE', () => 'conv')
+        .with('PHARMACY', () => 'phar')
+        .with('HOSPITAL', () => 'hos')
+        .otherwise(() => 'default'));
+
   return {
     ...item,
     id: item.place.id,
-    brandMarkerIcon:
-      customMarkerIcon != null && item.hasPlaceAccessibility
-        ? customMarkerIcon
-        : undefined,
+    brandMarkerIcon,
     location: item.place.location,
     displayName: item.place.name,
     hasReview:
@@ -78,19 +103,9 @@ export function toPlaceMarkerItem(
         ? item.accessibilityInfo.reviewCount > 0
         : false,
     markerIcon: {
-      icon: isUnregisteredBrandPlace
-        ? 'default'
-        : (bbucleIcon ??
-          match<string | undefined, MarkerIcon>(item.place.category)
-            .with('RESTAURANT', () => 'rest')
-            .with('CAFE', () => 'cafe')
-            .with('CONVENIENCE_STORE', () => 'conv')
-            .with('PHARMACY', () => 'phar')
-            .with('HOSPITAL', () => 'hos')
-            .otherwise(() => 'default')),
-      level: isUnregisteredBrandPlace
-        ? 'none'
-        : bbucleIcon
+      icon,
+      level:
+        isUnregisteredBrandPlace || specialIcon != null
           ? 'none'
           : match<number | undefined | 'processing', MarkerLevel>(
               getPlaceAccessibilityScore({

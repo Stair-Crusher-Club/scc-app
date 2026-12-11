@@ -1508,6 +1508,325 @@ export interface CheckInToClubQuestResponseDto {
     'success': boolean;
 }
 /**
+ * 영화관 접근성 상세 정보. 서버 저장소(JSONB) 원본과 1:1.
+ * @export
+ * @interface CinemaAccessibilityDto
+ */
+export interface CinemaAccessibilityDto {
+    /**
+     * 영화관 층 표기 (예: 6~7층). 카드 부제·상세 상단 부제.
+     * @type {string}
+     * @memberof CinemaAccessibilityDto
+     */
+    'floorText': string;
+    /**
+     * 상세 상단 \'접근성 요약\' 불릿
+     * @type {Array<string>}
+     * @memberof CinemaAccessibilityDto
+     */
+    'summaryLines': Array<string>;
+    /**
+     * 상세 상단 가로 사진 캐러셀
+     * @type {Array<CinemaImageDto>}
+     * @memberof CinemaAccessibilityDto
+     */
+    'heroImages': Array<CinemaImageDto>;
+    /**
+     * \'가게정보 > CGV 예매하러 가기\' 링크
+     * @type {string}
+     * @memberof CinemaAccessibilityDto
+     */
+    'ticketingUrl'?: string | null;
+    /**
+     * 목록 카드 태그
+     * @type {Array<string>}
+     * @memberof CinemaAccessibilityDto
+     */
+    'cardTags': Array<string>;
+    /**
+     * 탭별 본문 섹션. 같은 tab 안에서는 배열 순서대로 그린다.
+     * @type {Array<CinemaSectionDto>}
+     * @memberof CinemaAccessibilityDto
+     */
+    'sections': Array<CinemaSectionDto>;
+    /**
+     * 홈 탭의 파트별 요약 카드
+     * @type {Array<CinemaTabSummaryDto>}
+     * @memberof CinemaAccessibilityDto
+     */
+    'tabSummaries': Array<CinemaTabSummaryDto>;
+    /**
+     * 상영관별 휠체어석
+     * @type {Array<CinemaScreenDto>}
+     * @memberof CinemaAccessibilityDto
+     */
+    'screens': Array<CinemaScreenDto>;
+    /**
+     * 정복자 탭 닉네임 목록
+     * @type {Array<string>}
+     * @memberof CinemaAccessibilityDto
+     */
+    'crushers': Array<string>;
+}
+/**
+ * 영화관 접근성 요약 (목록 카드·지도용). 서버가 CinemaAccessibilityDto 원본에서 계산한다.
+ * @export
+ * @interface CinemaAccessibilitySummaryDto
+ */
+export interface CinemaAccessibilitySummaryDto {
+    /**
+     * 영화관 층 표기 (예: 6~7층). 카드 부제 \"자치구 · floorText\".
+     * @type {string}
+     * @memberof CinemaAccessibilitySummaryDto
+     */
+    'floorText': string;
+    /**
+     * 목록 카드 태그 (예: 접근 쉬움, 휠체어석 뒷줄)
+     * @type {Array<string>}
+     * @memberof CinemaAccessibilitySummaryDto
+     */
+    'cardTags': Array<string>;
+    /**
+     * heroImages 앞 3장의 url
+     * @type {Array<string>}
+     * @memberof CinemaAccessibilitySummaryDto
+     */
+    'thumbnailImageUrls': Array<string>;
+    /**
+     * screens 의 seatPosition 집합 (중복 제거)
+     * @type {Array<CinemaSeatPositionDto>}
+     * @memberof CinemaAccessibilitySummaryDto
+     */
+    'seatPositions': Array<CinemaSeatPositionDto>;
+}
+/**
+ * 
+ * @export
+ * @interface CinemaImageDto
+ */
+export interface CinemaImageDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof CinemaImageDto
+     */
+    'url': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CinemaImageDto
+     */
+    'caption'?: string | null;
+}
+/**
+ * 회색 박스 메모 (작성자·날짜)
+ * @export
+ * @interface CinemaNoteDto
+ */
+export interface CinemaNoteDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof CinemaNoteDto
+     */
+    'text': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CinemaNoteDto
+     */
+    'author'?: string | null;
+    /**
+     * yyyy-MM-dd
+     * @type {string}
+     * @memberof CinemaNoteDto
+     */
+    'date'?: string | null;
+}
+/**
+ * 키-값 한 줄
+ * @export
+ * @interface CinemaRowDto
+ */
+export interface CinemaRowDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof CinemaRowDto
+     */
+    'label': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CinemaRowDto
+     */
+    'value': string;
+}
+/**
+ * 상영관 하나의 휠체어석 정보
+ * @export
+ * @interface CinemaScreenDto
+ */
+export interface CinemaScreenDto {
+    /**
+     * 상영관 이름 (예: 1관)
+     * @type {string}
+     * @memberof CinemaScreenDto
+     */
+    'name': string;
+    /**
+     * 상영관 층 (예: 6층)
+     * @type {string}
+     * @memberof CinemaScreenDto
+     */
+    'floor'?: string | null;
+    /**
+     * 
+     * @type {CinemaSeatPositionDto}
+     * @memberof CinemaScreenDto
+     */
+    'seatPosition': CinemaSeatPositionDto;
+    /**
+     * 휠체어석 위치 설명 원문 (예: 맨 뒷줄 H열)
+     * @type {string}
+     * @memberof CinemaScreenDto
+     */
+    'seatText': string;
+    /**
+     * 총 좌석 수
+     * @type {number}
+     * @memberof CinemaScreenDto
+     */
+    'seatCount'?: number | null;
+    /**
+     * 좌석 배치도 / 휠체어석 시야 사진
+     * @type {Array<CinemaImageDto>}
+     * @memberof CinemaScreenDto
+     */
+    'images': Array<CinemaImageDto>;
+    /**
+     * 
+     * @type {Array<CinemaNoteDto>}
+     * @memberof CinemaScreenDto
+     */
+    'notes': Array<CinemaNoteDto>;
+    /**
+     * yyyy-MM-dd
+     * @type {string}
+     * @memberof CinemaScreenDto
+     */
+    'updatedDate'?: string | null;
+}
+/**
+ * 상영관 휠체어석 위치
+ * @export
+ * @enum {string}
+ */
+
+export const CinemaSeatPositionDto = {
+    Frontmost: 'FRONTMOST',
+    Front: 'FRONT',
+    Middle: 'MIDDLE',
+    Back: 'BACK',
+    Backmost: 'BACKMOST',
+    None: 'NONE',
+    Unknown: 'UNKNOWN'
+} as const;
+
+export type CinemaSeatPositionDto = typeof CinemaSeatPositionDto[keyof typeof CinemaSeatPositionDto];
+
+
+/**
+ * 
+ * @export
+ * @interface CinemaSectionDto
+ */
+export interface CinemaSectionDto {
+    /**
+     * 
+     * @type {CinemaTabDto}
+     * @memberof CinemaSectionDto
+     */
+    'tab': CinemaTabDto;
+    /**
+     * 
+     * @type {string}
+     * @memberof CinemaSectionDto
+     */
+    'title': string;
+    /**
+     * 정보 갱신일 (yyyy-MM-dd)
+     * @type {string}
+     * @memberof CinemaSectionDto
+     */
+    'updatedDate'?: string | null;
+    /**
+     * 
+     * @type {Array<CinemaImageDto>}
+     * @memberof CinemaSectionDto
+     */
+    'images': Array<CinemaImageDto>;
+    /**
+     * 
+     * @type {Array<CinemaRowDto>}
+     * @memberof CinemaSectionDto
+     */
+    'rows': Array<CinemaRowDto>;
+    /**
+     * 
+     * @type {Array<CinemaNoteDto>}
+     * @memberof CinemaSectionDto
+     */
+    'notes': Array<CinemaNoteDto>;
+}
+/**
+ * 영화관 상세 탭 (홈·정복자 탭은 데이터 구분이 없어 제외)
+ * @export
+ * @enum {string}
+ */
+
+export const CinemaTabDto = {
+    Arrival: 'ARRIVAL',
+    Ticketing: 'TICKETING',
+    Screen: 'SCREEN',
+    Restroom: 'RESTROOM'
+} as const;
+
+export type CinemaTabDto = typeof CinemaTabDto[keyof typeof CinemaTabDto];
+
+
+/**
+ * 홈 탭의 파트별 요약 카드. \'OO 정보 더보기\' 는 tab 으로 이동.
+ * @export
+ * @interface CinemaTabSummaryDto
+ */
+export interface CinemaTabSummaryDto {
+    /**
+     * 
+     * @type {CinemaTabDto}
+     * @memberof CinemaTabSummaryDto
+     */
+    'tab': CinemaTabDto;
+    /**
+     * yyyy-MM-dd
+     * @type {string}
+     * @memberof CinemaTabSummaryDto
+     */
+    'updatedDate'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof CinemaTabSummaryDto
+     */
+    'imageUrl'?: string | null;
+    /**
+     * 
+     * @type {Array<CinemaRowDto>}
+     * @memberof CinemaTabSummaryDto
+     */
+    'rows': Array<CinemaRowDto>;
+}
+/**
  * 
  * @export
  * @interface CircleSearchRegionDto
@@ -2807,6 +3126,19 @@ export interface GetChallengeWithInvitationCodeRequestDto {
 /**
  * 
  * @export
+ * @interface GetCinemaAccessibilityRequestDto
+ */
+export interface GetCinemaAccessibilityRequestDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof GetCinemaAccessibilityRequestDto
+     */
+    'placeId': string;
+}
+/**
+ * 
+ * @export
  * @interface GetClientVersionStatusRequestDto
  */
 export interface GetClientVersionStatusRequestDto {
@@ -2996,7 +3328,7 @@ export interface GetHomeScreenDataResponseDto {
      * @type {HomeQuickActionDto}
      * @memberof GetHomeScreenDataResponseDto
      */
-    'quickAction'?: HomeQuickActionDto;
+    'quickAction': HomeQuickActionDto;
     /**
      * 마케팅 수신동의 확인 팝업을 띄워야 하는지 (한 번도 확인 안 했거나 마지막 확인 후 2년 경과). 비로그인/익명은 false.
      * @type {boolean}
@@ -3525,14 +3857,15 @@ export interface HomeQuickActionChallengeDto {
      */
     'hasUnconqueredPlaceNearby': boolean;
     /**
-     * 정복 완료 상태의 홈 카드 통이미지 URL. 있으면 완료 상태에서 이 이미지를 카드로 보여준다. 없으면 기존 텍스트 카드.
+     * deprecated — 구버전 앱 호환용. 정복 완료 카드는 HomeQuickActionDto.cards(QUICK_ACTION 배너)로 전체 유저에게 내려간다. 서버는 미완료 챌린지가 없을 때 완료 챌린지와 이 값을 채워 주고, 새 앱은 이 값이 있는 challenge 를 그리지 않는다. 
      * @type {string}
      * @memberof HomeQuickActionChallengeDto
+     * @deprecated
      */
     'completedCardImageUrl'?: string | null;
 }
 /**
- * 홈 quick action 영역. 지금은 정복하기 진척 카드 하나뿐이지만, 이 영역에 노출되는 항목이 늘어날 수 있어 래퍼를 둔다. 
+ * 홈 quick action 영역. 노출 순서는 조회하기/등록하기(앱 고정) → challenge → cards. 
  * @export
  * @interface HomeQuickActionDto
  */
@@ -3543,6 +3876,12 @@ export interface HomeQuickActionDto {
      * @memberof HomeQuickActionDto
      */
     'challenge'?: HomeQuickActionChallengeDto;
+    /**
+     * 홈 quick action 통이미지 카드(예: 올리브영/CGV 정복 완료 카드). 로그인 여부와 무관하게 전체 유저에게 내려준다. 배너 테이블의 QUICK_ACTION 타입 배너 중 노출 기간 안인 것을 displayOrder 오름차순으로. 없으면 []. 탭 시 clickPageUrl 로 이동(메인 배너와 같은 처리 — 앱 딥링크면 앱 화면, 아니면 웹뷰). 
+     * @type {Array<HomeBannerDto>}
+     * @memberof HomeQuickActionDto
+     */
+    'cards': Array<HomeBannerDto>;
 }
 /**
  * 홈 화면 추천 컨텐츠
@@ -5052,7 +5391,8 @@ export const PlaceCategoryDto = {
     PublicOffice: 'PUBLIC_OFFICE',
     Attraction: 'ATTRACTION',
     Hospital: 'HOSPITAL',
-    Pharmacy: 'PHARMACY'
+    Pharmacy: 'PHARMACY',
+    Cinema: 'CINEMA'
 } as const;
 
 export type PlaceCategoryDto = typeof PlaceCategoryDto[keyof typeof PlaceCategoryDto];
@@ -5704,10 +6044,17 @@ export interface PlaceSpecialAccessibilityDto {
      * @memberof PlaceSpecialAccessibilityDto
      */
     'bbucleRoadData'?: BbucleRoadAccessibilityDto;
+    /**
+     * 
+     * @type {CinemaAccessibilitySummaryDto}
+     * @memberof PlaceSpecialAccessibilityDto
+     */
+    'cinemaData'?: CinemaAccessibilitySummaryDto;
 }
 
 export const PlaceSpecialAccessibilityDtoAccessibilityTypeEnum = {
-    BbucleRoad: 'BBUCLE_ROAD'
+    BbucleRoad: 'BBUCLE_ROAD',
+    Cinema: 'CINEMA'
 } as const;
 
 export type PlaceSpecialAccessibilityDtoAccessibilityTypeEnum = typeof PlaceSpecialAccessibilityDtoAccessibilityTypeEnum[keyof typeof PlaceSpecialAccessibilityDtoAccessibilityTypeEnum];
@@ -9483,6 +9830,46 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * 특수 접근성 타입이 CINEMA 인 장소(PlaceSpecialAccessibilityDto.accessibilityType == CINEMA)의 상세 정보. 영화관 상세 화면(홈/도착/매표·팝콘/상영관/화장실/정복자 탭)에 쓰인다. 해당 장소에 CINEMA 특수 접근성이 없으면 404. 
+         * @summary 영화관 장소의 접근성 상세 정보를 조회한다.
+         * @param {GetCinemaAccessibilityRequestDto} getCinemaAccessibilityRequestDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getCinemaAccessibility: async (getCinemaAccessibilityRequestDto: GetCinemaAccessibilityRequestDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'getCinemaAccessibilityRequestDto' is not null or undefined
+            assertParamExists('getCinemaAccessibility', 'getCinemaAccessibilityRequestDto', getCinemaAccessibilityRequestDto)
+            const localVarPath = `/getCinemaAccessibility`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Anonymous required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(getCinemaAccessibilityRequestDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary 앱 버전에 따라 업데이트 상태를 알려준다
          * @param {GetClientVersionStatusRequestDto} getClientVersionStatusRequestDto 
@@ -12801,6 +13188,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * 특수 접근성 타입이 CINEMA 인 장소(PlaceSpecialAccessibilityDto.accessibilityType == CINEMA)의 상세 정보. 영화관 상세 화면(홈/도착/매표·팝콘/상영관/화장실/정복자 탭)에 쓰인다. 해당 장소에 CINEMA 특수 접근성이 없으면 404. 
+         * @summary 영화관 장소의 접근성 상세 정보를 조회한다.
+         * @param {GetCinemaAccessibilityRequestDto} getCinemaAccessibilityRequestDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getCinemaAccessibility(getCinemaAccessibilityRequestDto: GetCinemaAccessibilityRequestDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CinemaAccessibilityDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getCinemaAccessibility(getCinemaAccessibilityRequestDto, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 
          * @summary 앱 버전에 따라 업데이트 상태를 알려준다
          * @param {GetClientVersionStatusRequestDto} getClientVersionStatusRequestDto 
@@ -13907,6 +14305,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.getChallengeWithInvitationCodePost(getChallengeWithInvitationCodeRequestDto, options).then((request) => request(axios, basePath));
         },
         /**
+         * 특수 접근성 타입이 CINEMA 인 장소(PlaceSpecialAccessibilityDto.accessibilityType == CINEMA)의 상세 정보. 영화관 상세 화면(홈/도착/매표·팝콘/상영관/화장실/정복자 탭)에 쓰인다. 해당 장소에 CINEMA 특수 접근성이 없으면 404. 
+         * @summary 영화관 장소의 접근성 상세 정보를 조회한다.
+         * @param {GetCinemaAccessibilityRequestDto} getCinemaAccessibilityRequestDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getCinemaAccessibility(getCinemaAccessibilityRequestDto: GetCinemaAccessibilityRequestDto, options?: any): AxiosPromise<CinemaAccessibilityDto> {
+            return localVarFp.getCinemaAccessibility(getCinemaAccessibilityRequestDto, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary 앱 버전에 따라 업데이트 상태를 알려준다
          * @param {GetClientVersionStatusRequestDto} getClientVersionStatusRequestDto 
@@ -14983,6 +15391,18 @@ export class DefaultApi extends BaseAPI {
      */
     public getChallengeWithInvitationCodePost(getChallengeWithInvitationCodeRequestDto: GetChallengeWithInvitationCodeRequestDto, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).getChallengeWithInvitationCodePost(getChallengeWithInvitationCodeRequestDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 특수 접근성 타입이 CINEMA 인 장소(PlaceSpecialAccessibilityDto.accessibilityType == CINEMA)의 상세 정보. 영화관 상세 화면(홈/도착/매표·팝콘/상영관/화장실/정복자 탭)에 쓰인다. 해당 장소에 CINEMA 특수 접근성이 없으면 404. 
+     * @summary 영화관 장소의 접근성 상세 정보를 조회한다.
+     * @param {GetCinemaAccessibilityRequestDto} getCinemaAccessibilityRequestDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public getCinemaAccessibility(getCinemaAccessibilityRequestDto: GetCinemaAccessibilityRequestDto, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).getCinemaAccessibility(getCinemaAccessibilityRequestDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -75,6 +75,13 @@ export const linkingScreensConfig = {
     ResolvingSccContent: {
       path: 'scc-content/:sccContentId',
     },
+    // 홈 quick action 정복 완료 카드(배너 clickPageUrl)가 여는 화면들
+    ChallengeConquestComplete: {
+      path: 'challenge-conquest-complete/:challengeId',
+    },
+    CgvConquest: {
+      path: 'cgv-conquest',
+    },
   },
 };
 
@@ -118,5 +125,7 @@ export const webLinkingScreensConfig = {
     ResolvingSccContent: {
       path: 'scc-content/:sccContentId',
     },
+    ChallengeConquestComplete: 'challenge-conquest-complete/:challengeId',
+    CgvConquest: 'cgv-conquest',
   },
 };
