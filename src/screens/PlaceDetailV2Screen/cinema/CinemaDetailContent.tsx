@@ -12,6 +12,7 @@ import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import {CinemaTabDto, Place} from '@/generated-sources/openapi';
 import ToastUtils from '@/utils/ToastUtils';
+import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 import V2TabBar from '../components/V2TabBar';
 import CinemaCrusherList from './CinemaCrusherList';
@@ -46,7 +47,11 @@ export default function CinemaDetailContent({
   }, [isError, error]);
 
   if (isError) {
-    return <ErrorText>영화관 정보를 불러올 수 없습니다.</ErrorText>;
+    return (
+      <ErrorText>
+        {keepWordsTogether('영화관 정보를 불러올 수 없습니다.')}
+      </ErrorText>
+    );
   }
   if (!cinema) {
     return null;

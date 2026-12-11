@@ -3,6 +3,7 @@ import styled from 'styled-components/native';
 
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
+import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 // 영화관 키-값 행. 공용 InfoRow 는 값이 길면(25~40자) 줄바꿈 없이 화면 밖으로 넘쳐서, 영화관 전용으로
 // 라벨 고정폭 + 값 줄바꿈·오른쪽 정렬로 둔다. 글자 스타일은 공용 InfoRow 와 같다.
@@ -15,8 +16,8 @@ export default function CinemaInfoRow({
 }) {
   return (
     <Row>
-      <Label>{label}</Label>
-      <Value>{value}</Value>
+      <Label>{keepWordsTogether(label)}</Label>
+      <Value>{keepWordsTogether(value)}</Value>
     </Row>
   );
 }

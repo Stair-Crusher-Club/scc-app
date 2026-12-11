@@ -3,6 +3,7 @@ import styled from 'styled-components/native';
 
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
+import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 import {formatCinemaDate} from './cinemaTab';
 
@@ -15,7 +16,7 @@ export default function CinemaSectionHeader({
 }) {
   return (
     <Header>
-      <Title>{title}</Title>
+      <Title>{keepWordsTogether(title)}</Title>
       {updatedDate ? (
         <DateText>{formatCinemaDate(updatedDate)}</DateText>
       ) : null}

@@ -5,6 +5,7 @@ import styled from 'styled-components/native';
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import {CinemaNoteDto} from '@/generated-sources/openapi';
+import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 /**
  * 회색 코멘트 박스(작성자·날짜) — Figma 495:1044. 작성자·날짜가 없으면 그 줄을 숨긴다(Figma 596:3784).
@@ -15,7 +16,7 @@ export default function CinemaNotes({notes}: {notes: CinemaNoteDto[]}) {
     <>
       {notes.map((note, index) => (
         <Box key={index}>
-          <CommentText>{note.text}</CommentText>
+          <CommentText>{keepWordsTogether(note.text)}</CommentText>
           {note.author || note.date ? (
             <MetaRow>
               {note.author ? <Author>{note.author}</Author> : null}

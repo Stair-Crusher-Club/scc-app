@@ -12,6 +12,7 @@ import {
   CinemaSeatPositionDto,
 } from '@/generated-sources/openapi';
 import useNavigation from '@/navigation/useNavigation';
+import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 import CinemaNotes from './CinemaNotes';
 import CinemaSectionHeader from './CinemaSectionHeader';
@@ -92,7 +93,7 @@ export default function CinemaScreenSeats({
                       <BadgeText style={{color: tone.text}}>{label}</BadgeText>
                     </Badge>
                   </ScreenTitleRow>
-                  <SeatText>{current.seatText}</SeatText>
+                  <SeatText>{keepWordsTogether(current.seatText)}</SeatText>
                 </ScreenTitleBlock>
                 {current.images.length === 1 ? (
                   // 사진 1장이면 카드 폭 × 316:184 틀(Figma 596:3778 IMAX 좌석 배치), contain + 어두운 배경.
@@ -123,7 +124,9 @@ export default function CinemaScreenSeats({
                         />
                       </SinglePhotoFrame>
                       {current.images[0].caption ? (
-                        <PhotoCaption>{current.images[0].caption}</PhotoCaption>
+                        <PhotoCaption>
+                          {keepWordsTogether(current.images[0].caption)}
+                        </PhotoCaption>
                       ) : null}
                     </PhotoItem>
                   </SccPressable>
@@ -155,7 +158,9 @@ export default function CinemaScreenSeats({
                             />
                           </PhotoWrapper>
                           {image.caption ? (
-                            <PhotoCaption>{image.caption}</PhotoCaption>
+                            <PhotoCaption>
+                              {keepWordsTogether(image.caption)}
+                            </PhotoCaption>
                           ) : null}
                         </PhotoItem>
                       </SccPressable>

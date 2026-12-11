@@ -4,11 +4,14 @@ import styled from 'styled-components/native';
 import ProfileBuggyIcon from '@/assets/icon/ic_profile_buggy.svg';
 import {color} from '@/constant/color';
 import {font} from '@/constant/font';
+import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 // Figma 495:2115 정복자 목록 — PDP 정복자 탭(V2ConquerorTab)과 같은 행 치수(72, 아바타 32).
 export default function CinemaCrusherList({crushers}: {crushers: string[]}) {
   if (crushers.length === 0) {
-    return <EmptyText>정복자 정보가 아직 없어요</EmptyText>;
+    return (
+      <EmptyText>{keepWordsTogether('정복자 정보가 아직 없어요')}</EmptyText>
+    );
   }
   return (
     <Container>

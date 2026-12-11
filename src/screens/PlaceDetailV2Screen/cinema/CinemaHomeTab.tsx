@@ -16,6 +16,7 @@ import {
 } from '@/generated-sources/openapi';
 import useNavigation from '@/navigation/useNavigation';
 import ToastUtils from '@/utils/ToastUtils';
+import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 import {
   InfoRowsContainer,
@@ -61,7 +62,7 @@ export default function CinemaHomeTab({
           <PlaceInfoRow>
             <StoreAddressIcon width={20} height={20} color={color.gray30} />
             <AddressCopyWrapper>
-              <AddressText>{place.address}</AddressText>
+              <AddressText>{keepWordsTogether(place.address)}</AddressText>
               <SccTouchableOpacity
                 elementName="cinema_pdp_copy_address"
                 onPress={onCopy}>

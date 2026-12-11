@@ -33,7 +33,7 @@ export default function CinemaTopSection({
   return (
     <Container>
       <NameBlock onLayout={onNameLayout}>
-        <PlaceName>{placeName}</PlaceName>
+        <PlaceName>{keepWordsTogether(placeName)}</PlaceName>
         {cinema.floorText ? (
           // Figma: "6층 · 7층" 의 가운뎃점은 글자가 아니라 2px 점.
           <FloorRow>
