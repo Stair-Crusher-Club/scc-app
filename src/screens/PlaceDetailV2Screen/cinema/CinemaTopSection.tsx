@@ -10,6 +10,8 @@ import {CinemaAccessibilityDto} from '@/generated-sources/openapi';
 import useNavigation from '@/navigation/useNavigation';
 import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
+import CinemaSeatPositionBadges from './CinemaSeatPositionBadges';
+
 const HERO_IMAGE_SIZE = 200;
 
 // Figma 495:753 「CGV 상세 / 상단」 — 이름, floorText, 접근성 요약 박스, 히어로 사진 캐러셀.
@@ -33,6 +35,9 @@ export default function CinemaTopSection({
   return (
     <Container>
       <NameBlock onLayout={onNameLayout}>
+        <CinemaSeatPositionBadges
+          seatPositions={cinema.screens.map(screen => screen.seatPosition)}
+        />
         <PlaceName>{keepWordsTogether(placeName)}</PlaceName>
         {cinema.floorText ? (
           // Figma: "6층 · 7층" 의 가운뎃점은 글자가 아니라 2px 점.
