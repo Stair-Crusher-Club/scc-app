@@ -1,13 +1,11 @@
 import React from 'react';
-import {useQuery} from '@tanstack/react-query';
 
 import {ScreenLayout} from '@/components/ScreenLayout';
 import {color} from '@/constant/color';
-import {Building, Place} from '@/generated-sources/openapi';
 import {LogParamsProvider} from '@/logging/LogParamsProvider';
+import {usePlaceDetailV2Query} from '@/screens/PlaceDetailV2Screen/hooks/usePlaceDetailV2Query';
 import {ScreenProps} from '@/navigation/Navigation.screens';
 
-import useAppComponents from '@/hooks/useAppComponents';
 import {usePlaceDetailScreenName} from '@/hooks/useFeatureFlags';
 import ToiletReviewView from '../PlaceReviewFormScreen/views/ToiletReviewView';
 
@@ -19,29 +17,10 @@ export default function ToiletReviewFormScreen({
   route,
   navigation,
 }: ScreenProps<'ReviewForm/Toilet'>) {
-  const {api} = useAppComponents();
   const pdpScreen = usePlaceDetailScreenName();
 
   const placeId = route.params?.placeId;
-  const {data} = useQuery<{
-    place?: Place;
-    building?: Building;
-    isAccessibilityRegistrable?: boolean;
-    accessibilityScore?: number;
-  }>({
-    queryKey: ['PlaceDetailV2', placeId],
-    queryFn: async () => {
-      const result = await api.getPlaceWithBuildingPost({
-        placeId: placeId ?? '',
-      });
-      return {
-        place: result.data.place,
-        building: result.data.building,
-        isAccessibilityRegistrable: result.data.isAccessibilityRegistrable,
-        accessibilityScore: result.data.accessibilityInfo?.accessibilityScore,
-      };
-    },
-  });
+  const {data} = usePlaceDetailV2Query(placeId);
 
   function gotoPlaceDetail() {
     if (navigation.canGoBack()) {

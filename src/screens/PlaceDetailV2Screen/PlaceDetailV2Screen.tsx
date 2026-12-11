@@ -28,7 +28,6 @@ import {
   PlaceListItem,
   PlaceSpecialAccessibilityDto,
   PlaceSpecialAccessibilityDtoAccessibilityTypeEnum,
-  PlaceListNameChipDto,
   ReportAccessibilityPostRequest,
   ReportTargetTypeDto,
   UpvoteTargetTypeDto,
@@ -70,6 +69,8 @@ import V2ReviewTab from './tabs/V2ReviewTab';
 import V2RestroomTab from './tabs/V2RestroomTab';
 import V2ConquerorTab from './tabs/V2ConquerorTab';
 import V2BottomBar from './components/V2BottomBar';
+import CinemaBottomBar from './cinema/CinemaBottomBar';
+import {usePlaceDetailV2Query} from './hooks/usePlaceDetailV2Query';
 import V2ThumbnailRow from './components/V2ThumbnailRow';
 import AiSummarySection from './components/AiSummarySection';
 import PlaceDetailRegistrationSheet from './components/PlaceDetailRegistrationSheet';
@@ -200,41 +201,25 @@ export default function PlaceDetailV2Screen({
   const [showNavigationBottomSheet, setShowNavigationBottomSheet] =
     useState(false);
 
-  const {data, isError: isPlaceError} = useQuery({
-    initialData: {
-      place: 'place' in placeInfo ? placeInfo.place : undefined,
-      building: 'building' in placeInfo ? placeInfo.building : undefined,
-      isAccessibilityRegistrable:
-        'isAccessibilityRegistrable' in placeInfo
-          ? placeInfo.isAccessibilityRegistrable
-          : undefined,
-      accessibilityScore:
-        'accessibilityScore' in placeInfo
-          ? placeInfo.accessibilityScore
-          : undefined,
-      kakaoPlaceId: undefined as string | undefined,
-      specialAccessibility: navSpecialAccessibility as
-        | PlaceSpecialAccessibilityDto
-        | undefined,
-      placeListNameChips: undefined as PlaceListNameChipDto[] | undefined,
-    },
-    queryKey: ['PlaceDetailV2', placeId],
-    queryFn: async ({queryKey}) => {
-      const result = await api.getPlaceWithBuildingPost({placeId: queryKey[1]});
-      const kakaoVendor = result.data.vendorPlaceIds?.find(
-        v => v.vendorType === 'KAKAO',
-      );
-      return {
-        place: result.data.place,
-        building: result.data.building,
-        isAccessibilityRegistrable: result.data.isAccessibilityRegistrable,
-        accessibilityScore: result.data.accessibilityInfo?.accessibilityScore,
-        kakaoPlaceId: kakaoVendor?.vendorPlaceId,
-        specialAccessibility: result.data.specialAccessibility,
-        placeListNameChips: result.data.placeListNameChips,
-      };
-    },
+  const {data, isError: isPlaceError} = usePlaceDetailV2Query(placeId, {
+    place: 'place' in placeInfo ? placeInfo.place : undefined,
+    building: 'building' in placeInfo ? placeInfo.building : undefined,
+    isAccessibilityRegistrable:
+      'isAccessibilityRegistrable' in placeInfo
+        ? placeInfo.isAccessibilityRegistrable
+        : undefined,
+    accessibilityScore:
+      'accessibilityScore' in placeInfo
+        ? placeInfo.accessibilityScore
+        : undefined,
+    kakaoPlaceId: undefined,
+    specialAccessibility: navSpecialAccessibility,
+    placeListNameChips: undefined,
   });
+  // spec R5 — 영화관은 전용 본문(CinemaDetailContent) + 하단바는 의견 남기기만.
+  const isCinema =
+    data?.specialAccessibility?.accessibilityType ===
+    PlaceSpecialAccessibilityDtoAccessibilityTypeEnum.Cinema;
   const place = data?.place;
   const building = data?.building;
   const kakaoPlaceId = data?.kakaoPlaceId;
@@ -335,8 +320,8 @@ export default function PlaceDetailV2Screen({
   }, [navigation]);
 
   useEffect(() => {
-    // 등록된 정보 확인 후에 띄워주기
-    if (!accessibilityPost) return;
+    // 등록된 정보 확인 후에 띄워주기 (영화관은 폼으로 보내지 않는다)
+    if (!accessibilityPost || isCinema) return;
 
     const isOutsideDoor =
       accessibilityPost?.placeAccessibility?.doorDirectionType ===
@@ -362,7 +347,7 @@ export default function PlaceDetailV2Screen({
     } else {
       openBottomSheet(toOpen);
     }
-  }, [accessibilityPost, event, questModalVisible, openBottomSheet]);
+  }, [accessibilityPost, event, questModalVisible, openBottomSheet, isCinema]);
 
   // 퀘스트 모달이 닫힌 뒤, 전환/애니메이션까지 끝난 다음 & 이 화면이 포커스일 때만 보류된 바텀시트 열기
   useEffect(() => {
@@ -581,6 +566,14 @@ export default function PlaceDetailV2Screen({
       '앱에서 접근성 정보를 등록해보세요',
     );
   }, [checkAuth]);
+
+  const handleCinemaComment = useCallback(() => {
+    checkAuth(
+      () => navigation.navigate('AddComment', {type: 'place', placeId}),
+      undefined,
+      '앱에서 영화관에 의견을 남겨보세요',
+    );
+  }, [checkAuth, navigation, placeId]);
 
   // Scroll-dependent AppBar title
   const [showAppBarTitle, setShowAppBarTitle] = useState(false);
@@ -907,11 +900,6 @@ export default function PlaceDetailV2Screen({
     }
   };
 
-  // spec R5 — 영화관은 전용 본문(CinemaDetailContent). 헤더·하단바는 공용.
-  const isCinema =
-    data?.specialAccessibility?.accessibilityType ===
-    PlaceSpecialAccessibilityDtoAccessibilityTypeEnum.Cinema;
-
   const showFeedbackSection =
     accessibilityPost &&
     (accessibilityPost?.placeAccessibility ||
@@ -1045,19 +1033,23 @@ export default function PlaceDetailV2Screen({
 
         {/* 상단 액션버튼이 사라지면서 하단 navbar를 항상 노출 (스크롤 게이팅 제거) */}
         <View style={{position: 'absolute', bottom: 0, left: 0, right: 0}}>
-          <V2BottomBar
-            accessibility={accessibilityPost}
-            isUpvoted={isUpvoted}
-            totalUpvoteCount={totalUpvoteCount}
-            onPressUpvote={handleUpvote}
-            onPressRegister={handlePressRegister}
-            onPressWriteReview={handleReviewRegister}
-            onPressSiren={() =>
-              showNegativeFeedbackBottomSheet(
-                ReportTargetTypeDto.PlaceAccessibility,
-              )
-            }
-          />
+          {isCinema ? (
+            <CinemaBottomBar onPress={handleCinemaComment} />
+          ) : (
+            <V2BottomBar
+              accessibility={accessibilityPost}
+              isUpvoted={isUpvoted}
+              totalUpvoteCount={totalUpvoteCount}
+              onPressUpvote={handleUpvote}
+              onPressRegister={handlePressRegister}
+              onPressWriteReview={handleReviewRegister}
+              onPressSiren={() =>
+                showNegativeFeedbackBottomSheet(
+                  ReportTargetTypeDto.PlaceAccessibility,
+                )
+              }
+            />
+          )}
         </View>
 
         <RequireBuildingAccessibilityBottomSheet

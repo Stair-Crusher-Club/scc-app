@@ -1,13 +1,11 @@
-import {useQuery} from '@tanstack/react-query';
 import React, {useState} from 'react';
 
 import {ScreenLayout} from '@/components/ScreenLayout';
 import {UserMobilityToolMapDto} from '@/constant/review';
-import {Building, Place} from '@/generated-sources/openapi';
 import {LogParamsProvider} from '@/logging/LogParamsProvider';
+import {usePlaceDetailV2Query} from '@/screens/PlaceDetailV2Screen/hooks/usePlaceDetailV2Query';
 import {ScreenProps} from '@/navigation/Navigation.screens';
 
-import useAppComponents from '@/hooks/useAppComponents';
 import {usePlaceDetailScreenName} from '@/hooks/useFeatureFlags';
 import IndoorReviewView from './views/IndoorReviewView';
 import ToiletReviewView from './views/ToiletReviewView';
@@ -20,29 +18,10 @@ export default function PlaceReviewFormScreen({
   route,
   navigation,
 }: ScreenProps<'ReviewForm/Place'>) {
-  const {api} = useAppComponents();
   const pdpScreen = usePlaceDetailScreenName();
 
   const placeId = route.params?.placeId;
-  const {data} = useQuery<{
-    place?: Place;
-    building?: Building;
-    isAccessibilityRegistrable?: boolean;
-    accessibilityScore?: number;
-  }>({
-    queryKey: ['PlaceDetailV2', placeId],
-    queryFn: async () => {
-      const result = await api.getPlaceWithBuildingPost({
-        placeId: placeId ?? '',
-      });
-      return {
-        place: result.data.place,
-        building: result.data.building,
-        isAccessibilityRegistrable: result.data.isAccessibilityRegistrable,
-        accessibilityScore: result.data.accessibilityInfo?.accessibilityScore,
-      };
-    },
-  });
+  const {data} = usePlaceDetailV2Query(placeId);
   const [reviewType, setReviewType] = useState<'indoor' | 'toilet'>('indoor');
   const [mobilityTool, setMobilityTool] = useState<UserMobilityToolMapDto>();
 
