@@ -122,6 +122,7 @@ export const CONQUEROR_NICKNAMES: string[] = [
   '또희',
   '박명석e뿌친자',
   '배리어프리',
+  '송이',
   '숑숑이',
   '알로하최',
   '여노',
