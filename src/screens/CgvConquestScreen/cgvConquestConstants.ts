@@ -131,5 +131,6 @@ export const CONQUEROR_NICKNAMES: string[] = [
   '윤진쓰',
   '잔잔한고요',
   '정지운',
+  '추운날',
   '현서',
 ];
