@@ -402,7 +402,9 @@ export default function CgvConquestScreen({
 
 // Figma 477:7677 지도 카드(592:2472): 321×170, 간격 8, 화면 바닥에서 24.
 // 밴드 높이 = 카드 높이라 현위치·목록보기 버튼이 카드 바로 위 12 에 온다.
-const MAP_CARD_LAYOUT: MapCardLayout = {itemSize: 321 + 8, gap: 8, height: 170};
+// height = 가장 높은 카드(휠체어석 위치 칩 있음) 기준. 카드는 밴드 바닥 정렬이라 이보다 작으면 위가 잘린다.
+// 칩 행 16+패딩 4 + 칩~이름 8 = +28 (Figma 677:2321, 칩 없던 시절 170).
+const MAP_CARD_LAYOUT: MapCardLayout = {itemSize: 321 + 8, gap: 8, height: 198};
 const MAP_CARD_BOTTOM = 24;
 
 const Layout = styled(ScreenLayout)`
