@@ -113,6 +113,7 @@ export const EDITOR_COMMENTS: {
 export const CONQUEROR_NICKNAMES: string[] = [
   'INCANA',
   'Ozo',
+  'ramunezia',
   'seoyeon3556',
   'sss2k',
   'yjy26590',
