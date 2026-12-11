@@ -7,6 +7,10 @@ import {color} from '@/constant/color';
 import {font} from '@/constant/font';
 import {PlaceListItem} from '@/generated-sources/openapi';
 import {getPlaceCategoryLabel} from '@/models/Place';
+import CinemaSeatPositionBadges, {
+  getCinemaBadgeSeatPositions,
+} from '@/screens/PlaceDetailV2Screen/cinema/CinemaSeatPositionBadges';
+import {CINEMA_SEAT_POSITION_LABEL} from '@/screens/PlaceDetailV2Screen/cinema/cinemaSeatPosition';
 
 import {
   getDistrictFromAddress,
@@ -15,6 +19,7 @@ import {
 
 // Figma 541:236(목록) — 이름/카테고리, 자치구 · floorText, cardTags, 사진 3장.
 // Figma 592:2472(지도 하단 카드) — 이름 16·카테고리/태그 없음·사진 95.
+// 둘 다 이름 위에 휠체어석 위치 칩(맨 뒷줄/맨 앞줄, 둘 다 있으면 둘 다).
 export default function CgvCinemaCard({
   item,
   onPress,
@@ -33,6 +38,17 @@ export default function CgvCinemaCard({
         .filter(Boolean)
         .join(' · ');
   const thumbnails = cinemaData?.thumbnailImageUrls.slice(0, 3) ?? [];
+  const badgePositions = getCinemaBadgeSeatPositions(
+    cinemaData?.seatPositions ?? [],
+  );
+  const hasSeatBadges = badgePositions.length > 0;
+  // 칩으로 보여 준 위치는 태그(예: "휠체어석 맨 앞줄")에서 빼 같은 정보가 두 번 나오지 않게 한다.
+  const badgeTags = new Set(
+    badgePositions.map(p => `휠체어석 ${CINEMA_SEAT_POSITION_LABEL[p]}`),
+  );
+  const cardTags = (cinemaData?.cardTags ?? []).filter(
+    tag => !badgeTags.has(tag),
+  );
   return (
     <SccPressable
       elementName="cgv_conquest_cinema_card"
@@ -40,6 +56,14 @@ export default function CgvCinemaCard({
       onPress={onPress}>
       <Container $isMap={isMap}>
         <TitleBlock $isMap={isMap}>
+          {hasSeatBadges && cinemaData ? (
+            // 이름 위 휠체어석 위치 칩. 지도 카드는 블록 gap 4 + 4 = 칩~이름 8 (Figma 677:2321).
+            <SeatBadgeSlot $isMap={isMap}>
+              <CinemaSeatPositionBadges
+                seatPositions={cinemaData.seatPositions}
+              />
+            </SeatBadgeSlot>
+          ) : null}
           <NameRow>
             <Name numberOfLines={1} $isMap={isMap}>
               {item.place.name}
@@ -49,9 +73,9 @@ export default function CgvCinemaCard({
             )}
           </NameRow>
           {subtitle ? <Subtitle>{subtitle}</Subtitle> : null}
-          {!isMap && cinemaData && cinemaData.cardTags.length > 0 ? (
+          {!isMap && cardTags.length > 0 ? (
             <TagRow>
-              {cinemaData.cardTags.map(tag => (
+              {cardTags.map(tag => (
                 <Tag key={tag}>
                   <TagText>{tag}</TagText>
                 </Tag>
@@ -82,6 +106,10 @@ const Container = styled.View<{$isMap: boolean}>`
 
 const TitleBlock = styled.View<{$isMap: boolean}>`
   gap: ${({$isMap}) => ($isMap ? 4 : 8)}px;
+`;
+
+const SeatBadgeSlot = styled.View<{$isMap: boolean}>`
+  margin-bottom: ${({$isMap}) => ($isMap ? 4 : 0)}px;
 `;
 
 const NameRow = styled.View`
