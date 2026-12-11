@@ -18,8 +18,6 @@ import {useExperimentVariant} from '@/hooks/useExperiment';
 
 interface Props {
   accessibility?: AccessibilityInfoV2Dto;
-  /** 영화관처럼 일반 접근성 없이 특수 접근성만 있는 장소는 '등록된' 상태로 취급 */
-  forceRegistered?: boolean;
   isUpvoted: boolean;
   totalUpvoteCount: number | undefined;
   onPressUpvote: () => void;
@@ -30,7 +28,6 @@ interface Props {
 
 export default function V2BottomBar({
   accessibility,
-  forceRegistered = false,
   isUpvoted,
   totalUpvoteCount: _totalUpvoteCount,
   onPressUpvote,
@@ -42,11 +39,9 @@ export default function V2BottomBar({
   const upvoteVariant = useExperimentVariant('UPVOTE_BUTTON_STYLE');
   const isIconOnly = upvoteVariant === 'TREATMENT_1';
 
-  // 도움돼요는 서버가 PA/BA 없는 장소의 PLACE upvote 를 거절하므로 실제 등록 정보가 있을 때만 노출
   const hasAccessibility =
     !!accessibility?.placeAccessibility ||
     !!accessibility?.buildingAccessibility;
-  const isRegistered = forceRegistered || hasAccessibility;
 
   if (isIconOnly) {
     return (
@@ -109,16 +104,18 @@ export default function V2BottomBar({
           </UpvoteButton>
         )}
         <RegisterActionButton
-          isPrimary={!isRegistered}
+          isPrimary={!hasAccessibility}
           elementName="v2_place_detail_bottom_bar_register_button"
           logParams={{experimentVariant: upvoteVariant}}
           onPress={onPressRegister}>
           <FlagIcon
             width={16}
             height={16}
-            color={!isRegistered ? color.white : undefined}
+            color={!hasAccessibility ? color.white : undefined}
           />
-          <RegisterActionButtonText isPrimary={!isRegistered} numberOfLines={1}>
+          <RegisterActionButtonText
+            isPrimary={!hasAccessibility}
+            numberOfLines={1}>
             정보등록
           </RegisterActionButtonText>
         </RegisterActionButton>
