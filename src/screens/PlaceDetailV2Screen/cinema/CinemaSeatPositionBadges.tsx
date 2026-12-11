@@ -23,7 +23,23 @@ export function getCinemaBadgeSeatPositions(
   );
 }
 
-// Figma 지도 카드(677:2321)·목록 카드(541:236)·상세 상단(489:547) — 상영관 탭 배지(592:2852)와 같은 모양.
+/** 휠체어석 위치 배지 하나 (상영관 탭 592:2852 와 이름 위 칩이 같은 껍데기를 쓴다). */
+export function CinemaSeatPositionBadge({
+  seatPosition,
+}: {
+  seatPosition: CinemaSeatPositionDto;
+}) {
+  const tone = CINEMA_SEAT_POSITION_TONE[seatPosition];
+  return (
+    <Badge style={{backgroundColor: tone.background}}>
+      <BadgeText style={{color: tone.text}}>
+        {CINEMA_SEAT_POSITION_LABEL[seatPosition]}
+      </BadgeText>
+    </Badge>
+  );
+}
+
+// Figma 지도 카드(677:2321)·목록 카드(541:236)·상세 상단(489:547).
 export default function CinemaSeatPositionBadges({
   seatPositions,
 }: {
@@ -35,16 +51,9 @@ export default function CinemaSeatPositionBadges({
   }
   return (
     <Row>
-      {positions.map(position => {
-        const tone = CINEMA_SEAT_POSITION_TONE[position];
-        return (
-          <Badge key={position} style={{backgroundColor: tone.background}}>
-            <BadgeText style={{color: tone.text}}>
-              {CINEMA_SEAT_POSITION_LABEL[position]}
-            </BadgeText>
-          </Badge>
-        );
-      })}
+      {positions.map(position => (
+        <CinemaSeatPositionBadge key={position} seatPosition={position} />
+      ))}
     </Row>
   );
 }

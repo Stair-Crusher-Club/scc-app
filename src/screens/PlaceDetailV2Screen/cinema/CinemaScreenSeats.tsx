@@ -15,6 +15,7 @@ import useNavigation from '@/navigation/useNavigation';
 import {keepWordsTogether} from '@/utils/keepWordsTogether';
 
 import CinemaNotes from './CinemaNotes';
+import {CinemaSeatPositionBadge} from './CinemaSeatPositionBadges';
 import CinemaSectionHeader from './CinemaSectionHeader';
 import {
   CINEMA_SEAT_POSITION_LABEL,
@@ -89,9 +90,9 @@ export default function CinemaScreenSeats({
                         ? `${current.name} (${current.floor})`
                         : current.name}
                     </ScreenTitle>
-                    <Badge style={{backgroundColor: tone.background}}>
-                      <BadgeText style={{color: tone.text}}>{label}</BadgeText>
-                    </Badge>
+                    <CinemaSeatPositionBadge
+                      seatPosition={group.seatPosition}
+                    />
                   </ScreenTitleRow>
                   <SeatText>{keepWordsTogether(current.seatText)}</SeatText>
                 </ScreenTitleBlock>
@@ -244,17 +245,6 @@ const ScreenTitle = styled.Text`
   font-size: 18px;
   line-height: 26px;
   color: ${color.gray90};
-`;
-
-const Badge = styled.View`
-  padding: 2px 6px;
-  border-radius: 4px;
-`;
-
-const BadgeText = styled.Text`
-  font-family: ${font.pretendardSemibold};
-  font-size: 11px;
-  line-height: 16px;
 `;
 
 const SeatText = styled.Text`
