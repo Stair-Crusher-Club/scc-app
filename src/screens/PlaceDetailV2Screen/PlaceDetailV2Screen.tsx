@@ -28,7 +28,6 @@ import {
   PlaceListItem,
   PlaceSpecialAccessibilityDto,
   PlaceSpecialAccessibilityDtoAccessibilityTypeEnum,
-  PlaceListNameChipDto,
   ReportAccessibilityPostRequest,
   ReportTargetTypeDto,
   UpvoteTargetTypeDto,
@@ -70,6 +69,7 @@ import V2ReviewTab from './tabs/V2ReviewTab';
 import V2RestroomTab from './tabs/V2RestroomTab';
 import V2ConquerorTab from './tabs/V2ConquerorTab';
 import V2BottomBar from './components/V2BottomBar';
+import {usePlaceDetailV2Query} from './hooks/usePlaceDetailV2Query';
 import V2ThumbnailRow from './components/V2ThumbnailRow';
 import AiSummarySection from './components/AiSummarySection';
 import PlaceDetailRegistrationSheet from './components/PlaceDetailRegistrationSheet';
@@ -200,40 +200,20 @@ export default function PlaceDetailV2Screen({
   const [showNavigationBottomSheet, setShowNavigationBottomSheet] =
     useState(false);
 
-  const {data, isError: isPlaceError} = useQuery({
-    initialData: {
-      place: 'place' in placeInfo ? placeInfo.place : undefined,
-      building: 'building' in placeInfo ? placeInfo.building : undefined,
-      isAccessibilityRegistrable:
-        'isAccessibilityRegistrable' in placeInfo
-          ? placeInfo.isAccessibilityRegistrable
-          : undefined,
-      accessibilityScore:
-        'accessibilityScore' in placeInfo
-          ? placeInfo.accessibilityScore
-          : undefined,
-      kakaoPlaceId: undefined as string | undefined,
-      specialAccessibility: navSpecialAccessibility as
-        | PlaceSpecialAccessibilityDto
-        | undefined,
-      placeListNameChips: undefined as PlaceListNameChipDto[] | undefined,
-    },
-    queryKey: ['PlaceDetailV2', placeId],
-    queryFn: async ({queryKey}) => {
-      const result = await api.getPlaceWithBuildingPost({placeId: queryKey[1]});
-      const kakaoVendor = result.data.vendorPlaceIds?.find(
-        v => v.vendorType === 'KAKAO',
-      );
-      return {
-        place: result.data.place,
-        building: result.data.building,
-        isAccessibilityRegistrable: result.data.isAccessibilityRegistrable,
-        accessibilityScore: result.data.accessibilityInfo?.accessibilityScore,
-        kakaoPlaceId: kakaoVendor?.vendorPlaceId,
-        specialAccessibility: result.data.specialAccessibility,
-        placeListNameChips: result.data.placeListNameChips,
-      };
-    },
+  const {data, isError: isPlaceError} = usePlaceDetailV2Query(placeId, {
+    place: 'place' in placeInfo ? placeInfo.place : undefined,
+    building: 'building' in placeInfo ? placeInfo.building : undefined,
+    isAccessibilityRegistrable:
+      'isAccessibilityRegistrable' in placeInfo
+        ? placeInfo.isAccessibilityRegistrable
+        : undefined,
+    accessibilityScore:
+      'accessibilityScore' in placeInfo
+        ? placeInfo.accessibilityScore
+        : undefined,
+    kakaoPlaceId: undefined,
+    specialAccessibility: navSpecialAccessibility,
+    placeListNameChips: undefined,
   });
   const place = data?.place;
   const building = data?.building;
@@ -1047,6 +1027,7 @@ export default function PlaceDetailV2Screen({
         <View style={{position: 'absolute', bottom: 0, left: 0, right: 0}}>
           <V2BottomBar
             accessibility={accessibilityPost}
+            forceRegistered={isCinema}
             isUpvoted={isUpvoted}
             totalUpvoteCount={totalUpvoteCount}
             onPressUpvote={handleUpvote}
