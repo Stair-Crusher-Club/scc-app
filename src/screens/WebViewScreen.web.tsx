@@ -6,6 +6,7 @@ import {color} from '@/constant/color';
 import {ScreenProps} from '@/navigation/Navigation.screens';
 import {openAppDeepLink} from '@/utils/appLinkNavigation';
 import {isAppDeepLink} from '@/utils/deepLinkUtils';
+import {isHttpUrl} from '@/utils/httpUrl';
 import {resolveTemplatedExternalUrl} from '@/utils/externalUrlTemplating';
 
 // Web has no in-app WebView. Open external links in a new tab; for same-origin
@@ -21,6 +22,13 @@ const WebViewScreen = ({route, navigation}: ScreenProps<'Webview'>) => {
     const resolved = resolveTemplatedExternalUrl(url, {userId: userInfo?.id});
     if (isAppDeepLink(resolved)) {
       openAppDeepLink(resolved, navigation);
+      return;
+    }
+    // javascript: 등 비 http(s) url 은 이동/오픈하지 않는다.
+    if (!isHttpUrl(resolved)) {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
       return;
     }
     if (resolved.startsWith(WEB_ORIGIN)) {
