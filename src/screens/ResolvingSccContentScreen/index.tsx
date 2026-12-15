@@ -4,6 +4,7 @@ import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {ScreenLayout} from '@/components/ScreenLayout';
 import useAppComponents from '@/hooks/useAppComponents';
 import {ScreenProps} from '@/navigation/Navigation.screens';
+import {isHttpUrl} from '@/utils/httpUrl';
 import ToastUtils from '@/utils/ToastUtils';
 
 export type ResolvingSccContentScreenParams = {
@@ -25,6 +26,9 @@ export default function ResolvingSccContentScreen({navigation, route}: Props) {
         const data = res.data;
         if (cancelled) {
           return;
+        }
+        if (!isHttpUrl(data.url)) {
+          throw new Error('invalid scc content url');
         }
         navigation.replace('Webview', {
           url: data.url,

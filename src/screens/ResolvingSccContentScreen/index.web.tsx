@@ -4,6 +4,7 @@ import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {ScreenLayout} from '@/components/ScreenLayout';
 import useAppComponents from '@/hooks/useAppComponents';
 import {ScreenProps} from '@/navigation/Navigation.screens';
+import {isHttpUrl} from '@/utils/httpUrl';
 import ToastUtils from '@/utils/ToastUtils';
 
 type Props = ScreenProps<'ResolvingSccContent'>;
@@ -30,6 +31,9 @@ export default function ResolvingSccContentScreen({route}: Props) {
         const {data} = await api.getSccContent({sccContentId});
         if (cancelled) {
           return;
+        }
+        if (!isHttpUrl(data.url)) {
+          throw new Error('invalid scc content url');
         }
         window.location.replace(data.url);
       } catch {
