@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 다이어리, 어디서 살까? 휠체어로 가기 좋은 문구점·독립서점 10곳 | 계단뿌셔클럽</title>
+<meta name="description" content="2027 다이어리를 직접 보고 고를 수 있는 문구점·독립서점 10곳의 휠체어 접근성을 정리했어요. 교보문고 광화문점, 포인트오브뷰 더현대서울, 파피어프로스트부터 강릉·광주·제주 서점까지 입구 턱, 경사로, 엘리베이터 정보와 위치, 방문 전 확인할 점을 함께 안내해요.">
+<link rel="canonical" href="https://web.staircrusher.club/articles/diary-stationery-bookstores-wheelchair">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-B80XR4HWJE"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+
+(function(){
+  // 앱 인앱 웹뷰: WebViewScreen 의 injectedJavaScriptBeforeContentLoaded 가
+  // 페이지 스크립트보다 먼저 window.__SCC_APP_AUTH__ 를 심어둔다. 그게 앱 유저의 신원이다.
+  // 브라우저: 직전 세션이 남긴 localStorage. 첫 방문자는 신원이 없다(익명계정 발급 전) —
+  // 그 경우 번들의 Logger.setUserId 가 나중에 채운다.
+  //
+  // mmkv 키가 두 포맷인 것은 scripts/article-template.js 의 readSpaToken 과 같은 이유다:
+  // webpack 이 react-native-mmkv 를 web/mocks 로 alias 하고 있어 지금은 'mmkv.default.userInfo'
+  // (dot) 이지만, alias 를 떼면 실제 패키지의 'mmkv.default\\userInfo' (backslash) 가 된다.
+  function readUserId(){
+    try {
+      var injected = window.__SCC_APP_AUTH__;
+      if (injected && injected.userId) return injected.userId;
+    } catch (e) {}
+    var keys = ['mmkv.default.userInfo', 'mmkv.default\\userInfo'];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = localStorage.getItem(keys[i]);
+        if (raw) {
+          var user = JSON.parse(raw);
+          if (user && user.id) return user.id;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  // react-native-webview 는 자신이 로드한 모든 페이지에 ReactNativeWebView 를 주입한다
+  // (토큰 주입 여부와 무관). web/utils/isInAppWebView.ts 와 동일한 신호를 쓴다.
+  var surface = window.ReactNativeWebView ? 'app_webview' : 'web';
+  var userId = readUserId();
+  // 진단용. 앱 웹뷰인데 신원이 없는 케이스가 두 원인으로 뭉쳐 있어 못 갈랐다(2026-08-10 배포 후 실측:
+  // app_webview 74건 중 23건이 신원 없음, 디바이스 3대):
+  //   bridgeVersion=1 → 구앱. userId 를 주입하지 않으므로 localStorage 폴백 → OTA 전파되면 소멸.
+  //   bridgeVersion=2 + userId 없음 → 레거시 '0' 비회원(ANONYMOUS_USER_TEMPLATE.id)이거나 미채번.
+  //     WebViewScreen 이 이 sentinel 을 의도적으로 제외한다 → **OTA 로 안 사라지는 영구 케이스.**
+  // readUserId 안의 injected 는 그 함수 스코프라 여기서 다시 읽는다.
+  var bridge = window.__SCC_APP_AUTH__;
+
+  var userProperties = {surface: surface};
+  if (userId) userProperties.userId = userId;
+  // 신원 채널(user_id / userId)은 건드리지 않는다 — 진단 키만 추가한다.
+  if (bridge && bridge.bridgeVersion) {
+    userProperties.bridgeVersion = String(bridge.bridgeVersion);
+  }
+
+  gtag('set', 'user_properties', userProperties);
+  gtag('set', {surface: surface});
+  var config = {user_properties: userProperties};
+  if (userId) config.user_id = userId;
+  gtag('config', 'G-B80XR4HWJE', config);
+})();
+</script>
+<script defer src="/articles-analytics.js"></script>
+
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2027 다이어리, 어디서 살까? 휠체어로 가기 좋은 문구점·독립서점 10곳">
+<meta property="og:description" content="2027 다이어리를 직접 보고 고를 수 있는 문구점·독립서점 10곳의 휠체어 접근성을 정리했어요. 교보문고 광화문점, 포인트오브뷰 더현대서울, 파피어프로스트부터 강릉·광주·제주 서점까지 입구 턱, 경사로, 엘리베이터 정보와 위치, 방문 전 확인할 점을 함께 안내해요.">
+<meta property="og:url" content="https://web.staircrusher.club/articles/diary-stationery-bookstores-wheelchair">
+<meta property="og:site_name" content="계단뿌셔클럽">
+<meta property="og:image" content="https://web.staircrusher.club/articles/diary-stationery-bookstores-wheelchair/assets/img-0.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2027 다이어리, 어디서 살까? 휠체어로 가기 좋은 문구점·독립서점 10곳">
+<meta name="twitter:description" content="2027 다이어리를 직접 보고 고를 수 있는 문구점·독립서점 10곳의 휠체어 접근성을 정리했어요. 교보문고 광화문점, 포인트오브뷰 더현대서울, 파피어프로스트부터 강릉·광주·제주 서점까지 입구 턱, 경사로, 엘리베이터 정보와 위치, 방문 전 확인할 점을 함께 안내해요.">
+<meta name="twitter:image" content="https://web.staircrusher.club/articles/diary-stationery-bookstores-wheelchair/assets/img-0.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"2027 다이어리, 어디서 살까? 휠체어로 가기 좋은 문구점·독립서점 10곳","description":"2027 다이어리를 직접 보고 고를 수 있는 문구점·독립서점 10곳의 휠체어 접근성을 정리했어요. 교보문고 광화문점, 포인트오브뷰 더현대서울, 파피어프로스트부터 강릉·광주·제주 서점까지 입구 턱, 경사로, 엘리베이터 정보와 위치, 방문 전 확인할 점을 함께 안내해요.","image":["https://web.staircrusher.club/articles/diary-stationery-bookstores-wheelchair/assets/img-0.png"],"datePublished":"2026-12-17T09:21:00.000Z","dateModified":"2026-12-16T13:24:00.000Z","mainEntityOfPage":{"@type":"WebPage","@id":"https://web.staircrusher.club/articles/diary-stationery-bookstores-wheelchair"},"author":{"@type":"Organization","name":"계단뿌셔클럽","url":"https://staircrusher.club"},"publisher":{"@type":"Organization","name":"계단뿌셔클럽","logo":{"@type":"ImageObject","url":"https://web.staircrusher.club/articles/assets/scc-logo.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"휠체어로 2027 다이어리를 비교해보기 좋은 곳은 어디인가요?","acceptedAnswer":{"@type":"Answer","text":"교보문고 광화문점을 첫 코스로 추천해요. 1층 입구에 턱이 없고 엘리베이터로 지하 1층 매장까지 이동할 수 있어요. 가운데 엘리베이터는 사무실용이라 지하~2층을 오가는 엘리베이터를 이용해주세요. 다이어리 시즌에는 평일이나 오전 방문이 좋아요."}},{"@type":"Question","name":"파피어프로스트는 휠체어로 들어갈 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"매장에 요청하면 입구에 경사로를 설치해줘요. 1단 고무 경사로와 2단 접이식 경사로가 있고, 매장 내부에는 턱이 없어요. 주차 공간은 없고 경복궁역 2번 출구에서 약 600m 떨어져 있어요. 전화는 0507-1348-4451이에요."}},{"@type":"Question","name":"엘리베이터가 있는 독립서점은 어디인가요?","acceptedAnswer":{"@type":"Answer","text":"서울 연희동 유어마인드(경교빌딩 3층)와 강릉 고래책방에 엘리베이터가 있어요. 유어마인드는 매장 내부에 턱이 없고, 고래책방은 건물 입구에 계단 없이 경사로가 있으며 무료 주차가 가능해요."}}]}</script>
+<style>
+:root{--fg:#2c2c2b;--muted:#787774;--line:#e9e9e7;--soft:#f7f6f3;
+/* 목록/푸터 디자인 토큰 (Figma) */
+--g90:#16181c;--g80:#24262b;--g60:#585a64;--g25:#d8d8df;--g15:#f2f2f5;--g10:#f7f8fa;--blue:#0c76f7;}
+*{box-sizing:border-box;}
+[hidden]{display:none!important;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:#fff;color:var(--fg);font-family:"Pretendard",ui-sans-serif,-apple-system,"system-ui","Segoe UI Variable Display","Segoe UI",Helvetica,"Apple SD Gothic Neo","Apple Color Emoji",Arial,sans-serif;font-size:16px;line-height:1.5;word-break:keep-all;}
+.wrap{max-width:720px;margin:0 auto;padding:0 24px;}
+a{color:inherit;}
+img{max-width:100%;height:auto;}
+/* top bar */
+.site-header{border-bottom:1px solid var(--line);}
+.site-header .wrap{display:flex;align-items:center;gap:8px;height:48px;}
+.site-header img{width:24px;height:24px;border-radius:5px;}
+.site-header b{font-size:15px;font-weight:600;}
+.back{display:inline-flex;align-items:center;gap:5px;margin:22px 0 -6px;color:var(--muted);font-size:14px;text-decoration:none;}
+.back:hover{color:var(--fg);}
+/* article body — Notion 매칭 */
+article{padding:8px 0 72px;}
+h1.title{font-size:40px;font-weight:700;line-height:1.2;letter-spacing:-0.01em;margin:16px 0 6px;}
+.article-date{color:var(--muted);font-size:14px;margin:0 0 26px;}
+article h2{font-size:30px;font-weight:600;line-height:1.3;margin:34px 0 6px;}
+article h3{font-size:24px;font-weight:600;line-height:1.3;margin:26px 0 4px;}
+article h4{font-size:20px;font-weight:600;line-height:1.3;margin:20px 0 2px;}
+article p{margin:0;padding:3px 0;}
+article strong,article b{font-weight:600;}
+/* 링크 텍스트가 생 URL이면 끊길 곳이 없어 페이지 전체가 가로로 늘어난다 */
+article a{text-decoration:underline;text-decoration-color:rgba(44,44,43,.35);text-underline-offset:2px;overflow-wrap:anywhere;}
+article ul,article ol{margin:0;padding:2px 0 2px 1.7em;}
+article li{padding:2px 0;}
+article li::marker{color:var(--muted);}
+blockquote{margin:8px 0;padding-left:14px;border-left:3px solid var(--fg);}
+.callout{display:flex;gap:8px;background:var(--soft);border-radius:4px;padding:16px 16px 16px 12px;margin:8px 0;}
+.callout .emoji{flex:0 0 auto;line-height:1.5;}
+.callout .callout-ico{flex:0 0 auto;width:22px;height:22px;margin-top:2px;object-fit:contain;}
+/* flex 아이템 기본 min-width:auto 때문에 내부 nowrap(북마크 카드 URL 등)이 페이지를 밀어낸다 */
+.callout>div{min-width:0;flex:1 1 auto;}
+.callout>div>*:first-child{margin-top:0;padding-top:0;}
+details{margin:3px 0;}
+details summary{cursor:pointer;padding:3px 0;font-weight:600;}
+pre{background:var(--soft);border-radius:4px;padding:16px;overflow:auto;font-size:14px;line-height:1.4;margin:8px 0;}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+:not(pre)>code{background:rgba(135,131,120,.15);color:#eb5757;padding:.2em .4em;border-radius:3px;font-size:.86em;}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0;}
+figure{margin:10px 0;}
+figure img{display:block;border-radius:3px;}
+figcaption{color:var(--muted);font-size:14px;margin-top:6px;}
+table{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%;}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;}
+th{background:var(--soft);font-weight:600;}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.columns{display:flex;gap:16px;margin:8px 0;}
+.columns>.column{flex:1 1 0;min-width:0;}
+/* 인라인 DB(식당/장소 카드) → 가로 스크롤 표 + 컬러 pill */
+figure.db{margin:12px 0;}
+.db-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:6px;}
+.db-wrap table{margin:0;border:0;min-width:100%;table-layout:auto;}
+.db-wrap th,.db-wrap td{border:0;border-bottom:1px solid var(--line);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;min-width:8em;max-width:24em;}
+.db-title{font-weight:600;font-size:15px;margin:14px 0 6px;}
+.empty{height:1em;margin:0;}
+.db-wrap tr:last-child td{border-bottom:0;}
+.pill{display:inline-block;padding:1px 8px;border-radius:4px;font-size:13px;line-height:1.6;}
+/* bookmark 블록 → Notion 북마크 카드(좌 썸네일 + 우 제목/설명/URL). 치수는 Notion 실측 */
+a.bookmark{display:flex;flex-wrap:wrap;align-items:stretch;margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;}
+a.bookmark:hover{background:rgba(55,53,47,.03);}
+.bm-thumb{flex:1 1 100px;min-width:0;height:154px;overflow:hidden;}
+.bm-thumb img{display:block;width:100%;height:100%;object-fit:cover;}
+.bm-body{flex:4 1 180px;min-width:0;display:flex;flex-direction:column;gap:8px;padding:18px 24px 14px;overflow:hidden;}
+a.bookmark.no-thumb .bm-body{padding:12px 16px;}
+.bm-title{font-size:17px;line-height:22px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bm-desc{font-size:13px;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.bm-url{margin-top:auto;color:var(--muted);font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* 카드형 인라인 DB → 링크 카드 그리드(클릭 시 상세 페이지) */
+.db-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0;}
+.db-card{display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+.db-card:hover{border-color:#c8c8c4;}
+.db-card-thumb{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--soft);}
+.db-card-body{padding:12px 14px;}
+.db-card-body b{font-size:15px;font-weight:600;}
+.db-card-body p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.db-wrap td a{text-decoration:underline;text-decoration-color:rgba(44,44,43,.35);}
+.db-thumb{width:72px;height:54px;object-fit:cover;border-radius:4px;margin:1px;vertical-align:middle;}
+/* 상세 페이지 상단 프로퍼티 요약 */
+.db-detail-props{display:flex;flex-wrap:wrap;gap:8px 16px;margin:4px 0 14px;padding:12px 14px;background:var(--soft);border-radius:8px;font-size:14px;}
+.db-detail-props .db-prop b{color:var(--muted);font-weight:600;margin-right:4px;}
+/* 목차(TOC) */
+nav.toc{margin:10px 0;padding:12px 16px;background:var(--soft);border-radius:8px;display:flex;flex-direction:column;gap:4px;}
+nav.toc a{color:var(--fg);text-decoration:none;font-size:14px;}
+nav.toc a:hover{text-decoration:underline;}
+nav.toc .toc-l2{padding-left:0;}nav.toc .toc-l3{padding-left:14px;}nav.toc .toc-l1{padding-left:0;font-weight:600;}
+/* heading 토글 */
+details.htoggle>summary{list-style:none;cursor:pointer;}
+details.htoggle>summary::-webkit-details-marker{display:none;}
+details.htoggle>summary>*{display:inline;}
+details.htoggle>summary::before{content:"▸ ";color:var(--muted);}
+details.htoggle[open]>summary::before{content:"▾ ";}
+:target{scroll-margin-top:60px;}
+/* ===== 사이트 푸터 (목록/상세 공용) ===== */
+/* PC/MO가 Figma에서 auto-layout 값이 다르다(108:700 vs 108:859) — 같다고 가정하지 말 것 */
+.site-footer{background:#27272a;padding:60px 0 100px;margin-top:80px;}
+.site-footer .lwrap{display:flex;flex-direction:column;gap:50px;}
+.f-top{display:flex;flex-direction:column;gap:20px;}
+.f-brand{display:flex;flex-direction:column;gap:12px;align-items:flex-start;}
+.f-tagline{color:#fff;font-size:14px;font-weight:600;line-height:1.5;letter-spacing:-0.28px;margin:0;}
+.f-logo{display:block;width:208px;height:35px;max-width:100%;}
+.f-pills{display:flex;flex-wrap:wrap;gap:12px;}
+.f-pills a{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.05);border-radius:78px;padding:8px 12px 8px 11px;color:rgba(255,255,255,.6);font-size:12px;font-weight:500;line-height:1.4;letter-spacing:-0.24px;text-decoration:none;}
+.f-pills a:hover{background:rgba(255,255,255,.1);}
+.f-pills img{display:block;width:20px;height:20px;}
+.f-bottom{display:flex;flex-direction:column;gap:20px;color:#c1c1c5;font-size:13px;}
+.f-legalgroup{display:flex;flex-direction:column;gap:16px;}
+.f-legal{display:flex;flex-direction:column;gap:4px;}
+.f-legal p{margin:0;}
+.f-copy{font-weight:600;line-height:1.3;}
+.f-biz{font-weight:400;line-height:1.5;}
+.f-links{display:flex;gap:20px;}
+.f-links a{color:#c1c1c5;line-height:1.3;text-decoration:underline;}
+/* 파트너 로고 3개는 한 장의 partners.svg(288x24)를 스프라이트로 잘라 각각 링크로 만든다.
+   좌표는 Figma Layer_1(108:1812) 자식 그룹 실측: 0/100, 124/61, 207/80 */
+.f-partners{display:flex;align-items:flex-start;height:24px;}
+.f-partners a{display:block;background-image:url(/articles/assets/partners.svg);background-repeat:no-repeat;background-size:288px 24px;}
+.f-partners .p-acrc{width:100px;height:24px;background-position:0 0;margin-right:24px;}
+.f-partners .p-nts{width:61px;height:24px;background-position:-124px 0;margin-right:22px;}
+.f-partners .p-seoul{width:80px;height:22px;background-position:-207px 0;}
+/* ===== 상세 하단 고정 CTA 바 (Figma 72:429/442 PC, 72:459/469 MO) ===== */
+/* Figma 에 그림자는 없다 — border-top 만. (bbucle-road FloatingBottomBar 는 shadow 를 쓰지만 여긴 아니다) */
+/* safe-area 보정은 넣지 않는다: viewport meta 에 viewport-fit=cover 가 없어 env(safe-area-inset-*)
+   가 규격상 0 이라 죽은 코드가 된다. cover 를 켜면 페이지 전체 레이아웃이 노치 아래로 확장돼
+   아티클 본문까지 영향을 받으므로, 필요해지면 그때 페이지 단위로 결정한다. */
+.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:200;background:#fff;border-top:1px solid var(--g25);padding:16px 0 20px;}
+/* inner 폭을 본문 .wrap(720/24)에 맞춘다 — Figma PC 콘텐츠 674px(1920-623*2)와 사실상 동일 */
+.cta-inner{max-width:720px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:12px;}
+.cta-icon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:60px;height:60px;padding:0;appearance:none;-webkit-appearance:none;background:#fff;border:1px solid var(--g25);border-radius:4px;cursor:pointer;}
+.cta-icon img{display:block;width:24px;height:24px;}
+/* 좋아요 누른 상태는 **하트 아이콘만** 빨강으로 바뀐다 (ic-heart-fill.svg 의 fill/stroke =
+   #DB0B24, 앱 팔레트 color.red). Figma 에 active 상태가 없어 디자인시스템 fill variant 기본색
+   (#0C76F7 파랑)을 앱 red 로 바꿔 썼다. 버튼 테두리는 눌려도 기본 회색 그대로 둔다 — 테두리까지
+   빨강이면 아이콘 강조가 죽고 버튼 자체가 에러 상태처럼 보인다. (사용자 피드백 2026-08-07) */
+.cta-main{flex:1 1 0;min-width:0;display:none;align-items:center;justify-content:center;gap:6px;height:60px;border-radius:4px;padding:12px 32px;font-family:inherit;font-size:18px;line-height:26px;font-weight:700;letter-spacing:-0.36px;white-space:nowrap;text-decoration:none;overflow:hidden;}
+.cta-main img{display:block;width:52px;height:32px;}
+/* 기본(파라미터 없음/JS 없음) = 플친 가입 CTA.
+   ?from=kakao(또는 같은 세션에서 카카오로 들어온 뒤 내부 이동) 면 head 스크립트가 html[data-cta=list] 를 심는다 */
+.cta-kakao{background:#fae100;color:#050708;display:flex;}
+.cta-browse{background:var(--g90);color:#b8ff55;}
+html[data-cta="list"] .cta-kakao{display:none;}
+html[data-cta="list"] .cta-browse{display:flex;}
+/* 고정 바가 푸터 하단을 덮지 않도록 */
+body.has-cta{padding-bottom:96px;}
+.cta-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:201;max-width:calc(100% - 32px);background:rgba(0,0,0,.82);color:#fff;font-size:14px;line-height:20px;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.cta-toast.on{opacity:1;}
+/* ===== 목록 페이지 ===== */
+/* 상세 본문(.wrap 720/24, Notion 매칭)과 달리 목록은 Figma 기준 content 690 / MO 350 */
+.lwrap{max-width:730px;margin:0 auto;padding:0 20px;}
+/* padding-top만 — shorthand를 쓰면 .lwrap의 좌우 20px 패딩까지 덮어써서 모바일이 full-bleed 된다 */
+.list-page{padding-top:40px;}
+.list-head h1{font-size:28px;line-height:38px;font-weight:700;color:var(--g90);margin:0;}
+.list-head p{font-size:15px;line-height:22px;letter-spacing:-0.3px;color:var(--g60);margin:4px 0 0;}
+/* 칩 줄(532px)이 모바일 폭을 넘으므로 여기서 가로 스크롤을 흡수한다. 안 하면 페이지가 통째로 가로로 밀린다 */
+.cat-tabs{display:flex;gap:8px;margin:32px -20px 0;padding:0 20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.cat-tabs::-webkit-scrollbar{display:none;}
+.cat{flex:0 0 auto;appearance:none;-webkit-appearance:none;border:0;cursor:pointer;font-family:inherit;background:var(--g15);color:var(--g60);font-size:15px;line-height:22px;font-weight:500;letter-spacing:-0.3px;padding:6px 14px;border-radius:100px;}
+.cat[aria-pressed="true"]{background:var(--g80);color:var(--g10);font-weight:600;}
+.arts{margin:32px 0 0;}
+.thumb{display:block;object-fit:cover;border-radius:4px;background:var(--g15);}
+.c-title{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.4px;color:#000;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.c-meta{display:flex;gap:6px;align-items:center;color:var(--g60);font-size:13px;line-height:18px;letter-spacing:-0.26px;}
+.c-meta b{font-weight:500;}
+.c-meta i{flex:0 0 auto;width:2px;height:2px;border-radius:50%;background:currentColor;}
+.feat{display:flex;gap:30px;align-items:center;text-decoration:none;color:inherit;}
+.feat .thumb{flex:0 0 330px;width:330px;height:186px;}
+.feat-body{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.feat-head{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.badge{color:var(--blue);font-size:13px;line-height:18px;font-weight:700;letter-spacing:-0.26px;}
+.excerpt{color:var(--g90);font-size:15px;line-height:24px;letter-spacing:-0.3px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.feat-sep{border:0;border-top:1px solid var(--g25);margin:32px 0;}
+.cards{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;row-gap:32px;}
+.card{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;min-width:0;}
+.card .thumb{width:100%;aspect-ratio:330/186;}
+.card-body{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.cat-empty{color:var(--g60);font-size:15px;margin:40px 0 0;text-align:center;}
+.more-wrap{display:flex;justify-content:center;margin:40px 0 0;}
+.more{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;font-family:inherit;background:var(--g15);color:var(--g80);font-size:16px;line-height:24px;font-weight:500;letter-spacing:-0.32px;padding:12px 28px;border-radius:8px;}
+@media (max-width:700px){
+  h1.title{font-size:30px;}
+  article h2{font-size:25px;}
+  article h3{font-size:21px;}
+  .columns{flex-direction:column;}
+  .list-page{padding-top:30px;}
+  .list-head h1{font-size:24px;line-height:32px;}
+  .list-head p{font-size:14px;line-height:20px;letter-spacing:-0.28px;}
+  .arts{margin-top:24px;}
+  .feat{flex-direction:column;align-items:stretch;gap:12px;}
+  .feat .thumb{flex:none;width:100%;height:auto;aspect-ratio:350/197;}
+  .feat-body{gap:12px;}
+  .feat-sep{margin:28px 0;}
+  .cards{grid-template-columns:1fr;row-gap:28px;}
+  .card .thumb{aspect-ratio:350/197;}
+  /* 푸터는 MO auto-layout(108:859)이 PC(108:700)와 달라서 값을 되돌린다.
+     padding-bottom 은 get_design_context 가 100 이라 답하지만 프레임 실측/픽셀 실측 모두 80 */
+  .site-footer{margin-top:50px;padding-bottom:80px;}
+  .site-footer .lwrap{gap:80px;padding:0 16px;}
+  .f-bottom{gap:16px;}
+  .f-legalgroup{display:contents;}
+  /* CTA 바 MO (Figma 72:459/469): 바 78px, 아이콘 48, 메인 48, 좌우 16 → inner 358 */
+  .cta-bar{padding-top:10px;}
+  .cta-inner{padding:0 16px;}
+  .cta-icon{width:48px;height:48px;}
+  .cta-main{height:48px;padding:12px 20px;font-size:15px;line-height:22px;}
+  .cta-browse{letter-spacing:0;}
+  .cta-kakao{letter-spacing:-0.3px;}
+  .cta-main img{width:39px;height:24px;}
+  body.has-cta{padding-bottom:78px;}
+  .cta-toast{bottom:92px;}
+}
+</style>
+<script>(function(){var k=/[?&]from=kakao(?:&|$)/.test(location.search),n=document.referrer.indexOf(location.origin+'/')===0;try{if(k)sessionStorage.setItem('sccFromKakao','1');else if(n)k=!!sessionStorage.getItem('sccFromKakao');else sessionStorage.removeItem('sccFromKakao');}catch(e){}if(k)document.documentElement.setAttribute('data-cta','list');})();</script>
+<noscript><style>.cta-icon{display:none}</style></noscript>
+</head>
+<body class="has-cta" data-screen-name="Article" data-slug="diary-stationery-bookstores-wheelchair">
+<header class="site-header"><div class="wrap">
+  <a href="/articles" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;"><img src="/articles/assets/scc-logo.png" alt="계단뿌셔클럽"><b>계단뿌셔클럽</b></a>
+</div></header>
+<div class="wrap">
+<a class="back" href="/articles" data-element-name="article_back_to_list">← 목록으로</a>
+<article data-testid="article-detail">
+<h1 class="title">2027 다이어리, 어디서 살까? 휠체어로 가기 좋은 문구점·독립서점 10곳</h1>
+<div class="article-date">2026-12-17</div>
+<h3 id="431c9499b0608016b08dc5aac256e0ea"><span style="background:#f9f3dc;">1. 2027 다이어리, 어디서 살지 정하셨나요? 📒</span></h3><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-0.png" style="max-width:min(475px,100%);margin-left:auto;margin-right:auto;" alt="파피어프로스트(서울 서촌)" loading="lazy"><figcaption>파피어프로스트(서울 서촌)</figcaption></figure><aside class="callout" style="background:#e5f2fc;"><span class="emoji">💙</span><div><strong>새해 다이어리는 직접 넘겨보고 골라야 제맛이죠! ✍️</strong><p>종이 질감, 판형, 위클리·먼슬리 구성까지. 다이어리는 화면으로 볼 때와 손으로 넘길 때 느낌이 꽤 달라요. 그래서 계뿌클이 <strong>2027 다이어리와 문구를 직접 보고 고를 수 있는 문구점·독립서점 10곳</strong>을 모았어요.</p><p>서울의 대형 서점과 문구 편집숍부터 동네 독립서점, 그리고 <strong>강릉·광주·제주</strong>까지! 계단뿌셔클럽 앱에 등록된 정보와 매장 공식 안내를 바탕으로 <strong>입구·경사로·엘리베이터 정보</strong>를 함께 정리했어요.</p><p><strong>올해 마지막 문구 쇼핑, 어디로 떠나볼까요?</strong></p><p><u><em>매장 상황은 달라질 수 있으니 방문 전 운영시간과 최신 정보를 한 번 더 확인해주세요.</em></u></p></div></aside><hr><h3 id="431c9499b06080458d05f1af3d091c67"><span style="background:#f9f3dc;">2. 한눈에 보는 문구점·독립서점 10곳 👀</span></h3><div class="tbl-wrap"><table><tr><th><strong>#</strong></th><th><strong>장소</strong></th><th><strong>지역</strong></th><th><strong>접근성 한 줄</strong></th></tr><tr><td>1</td><td><strong>교보문고 </strong><br><strong>광화문점</strong></td><td>서울 종로</td><td>1층 입구에 턱이 없고, <strong>엘리베이터로 지하 1층 매장</strong>까지 이동해요.</td></tr><tr><td>2</td><td><strong>포인트오브뷰 </strong><br><strong>더현대서울</strong></td><td>서울 여의도</td><td><strong>여의도역 지하 통로와 연결</strong>되고, 건물 안 <strong>엘리베이터</strong>로 이동해요.</td></tr><tr><td>3</td><td><strong>파피어프로스트</strong></td><td>서울 서촌</td><td><strong>1층 매장</strong>이고, 카카오맵에 <strong>휠체어 사용 가능</strong>으로 안내돼 있어요.</td></tr><tr><td>4</td><td><strong>땡스북스</strong></td><td>서울 합정</td><td>1층 문 앞에 <strong>경사로</strong>가 있지만, 경사로 앞에 <strong>작은 단차</strong>가 있어요.</td></tr><tr><td>5</td><td><strong>동양서림</strong></td><td>서울 혜화</td><td><strong>1층 매장</strong>이에요. 2층 시집서점은 <strong>나선형 계단</strong>으로 이어져요.</td></tr><tr><td>6</td><td><strong>유어마인드</strong></td><td>서울 연희동</td><td>2026년 4월 <strong>경교빌딩 3층</strong>으로 옮겼어요. 엘리베이터 있어요.</td></tr><tr><td>7</td><td><strong>책방 꼬마</strong></td><td>서울 홍제동</td><td><strong>문턱을 없앤 입구</strong>와 <strong>레고 브릭 경사로</strong>, 낮은 책장이 있어요.</td></tr><tr><td>8</td><td><strong>고래책방</strong></td><td>강원 강릉</td><td>건물 입구에 <strong>경사로</strong>가 있고, <strong>엘리베이터</strong>로 층간 이동해요.</td></tr><tr><td>9</td><td><strong>책과생활</strong></td><td>광주 동구</td><td>계단 1칸, 경사로 있어요.(동행인 도움 필요해요)</td></tr><tr><td>10</td><td><strong>밭디마켓</strong></td><td>제주 서귀포</td><td><strong>출입구 휠체어 이용 가능·장애인 주차구역</strong>이 안내되어 있어요.</td></tr></table></div><hr><h3 id="431c9499b0608084a4fbd9286fe2e04d"><span style="background:#f9f3dc;">3. 서울에서 다이어리 고르기 좋은 곳 🏙️</span></h3><aside class="callout" style="background:#f9f8f7;"><span class="emoji">1️⃣</span><div><h4 id="431c9499b0608013806ac0d7daf2d25d">교보문고 광화문점 - 서울 종로</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-1.jpg" alt="사진: 교보문고 홈페이지" loading="lazy"><figcaption>사진: 교보문고 홈페이지</figcaption></figure><p><strong>2027 다이어리를 가장 많이 비교해볼 수 있는 곳! 📚</strong></p><p>양지사, 몰스킨, 호보니치, 미도리처럼 이름난 브랜드 다이어리를 한자리에서 펼쳐볼 수 있어요. 문구·라이프스타일 매장 <strong>핫트랙스</strong>에서 <strong>2027 다이어리 기획전</strong>도 열리고 있어요. 어떤 다이어리를 살지 아직 못 정했다면 첫 코스로 추천해요.</p><p><strong>♿ 접근성 정보</strong></p><ul><li>교보생명빌딩 1층 입구에는 <strong>턱이 없어요.</strong></li><li>1층에서 <strong>엘리베이터</strong>를 타고 지하 1층 매장으로 내려가요. 가운데 엘리베이터는 사무실용이라, <strong>지하~2층을 오가는 엘리베이터</strong>를 이용해주세요.</li></ul><p><strong>📍 위치</strong> 서울 종로구 종로 1 교보생명빌딩 지하 1층</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>다이어리 시즌에는 주말 오후에 매장이 많이 붐벼요. <strong>평일이나 오전 방문</strong>을 추천해요.</li><li>핫트랙스 <strong>음반 판매는 2027년 1월 1일부터 종료</strong>되지만, 문구·다이어리 매장은 그대로 운영돼요.</li></ul></blockquote></div></aside><hr><aside class="callout" style="background:#f9f8f7;"><span class="emoji">2️⃣</span><div><h4 id="431c9499b0608038b960def1b8961083">포인트오브뷰 더현대서울 - 서울 여의도</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-2.jpg" alt="포인트오브뷰 더현대서울" loading="lazy"><figcaption>포인트오브뷰 더현대서울</figcaption></figure><p><strong>문구 좋아하는 사람들의 놀이터, 더현대에서 만나요! ✏️</strong></p><p>성수에서 시작한 문구 편집숍 <strong>포인트오브뷰</strong>의 더현대서울 매장이에요. 국내외 브랜드의 노트와 필기구, 데스크 소품이 감각적으로 진열돼 있어요. 쇼핑과 식사까지 한 건물에서 해결하고 싶은 날에 잘 어울려요.</p><p><strong>♿ 접근성 정보</strong></p><ul><li>매장은 <strong>지하 2층</strong>이에요. 지하 2층 출입문이 <strong>9호선 여의도역 지하 통로와 연결</strong>돼 있어요.</li><li>건물 출입문은 <strong>무거운 여닫이문</strong>이에요. 1층 <strong>GATE 1</strong>에는 문을 열어주는 직원이 있어요.</li><li><strong>내부 이동:</strong> 건물 입구에 계단이 없고, <strong>엘리베이터</strong>로 층을 오갈 수 있어요.</li></ul><p><strong>📍 위치</strong> 서울 영등포구 여의대로 108 더현대서울 지하 2층</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>운영시간은 <strong>10:30~20:30</strong>으로 안내돼 있어요. 백화점 휴점일은 함께 쉬어요.</li><li>주말에는 백화점 전체가 붐비니 <strong>평일 방문</strong>이 이동하기 편해요.</li></ul></blockquote></div></aside><hr><aside class="callout" style="background:#f9f8f7;"><span class="emoji">3️⃣</span><div><h4 id="431c9499b06080dc8505e1e9fd242e6c">파피어프로스트 - 서울 서촌</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-3.png" style="max-width:min(3486px,100%);margin-left:auto;margin-right:auto;" alt="파피어프로스트 (경사로 사진 제공)" loading="lazy"><figcaption>파피어프로스트 (경사로 사진 제공)</figcaption></figure><p><strong>쓰는 즐거움을 아는 사람이라면 꼭 들러야 할 곳! 🖋️</strong></p><p>문구 브랜드 <strong>아날로그키퍼</strong>가 운영하는 서촌의 문구점이에요. 다이어리와 메모지, 마스킹테이프, 필기구가 가득하고, 제품마다 <strong>사용 예시</strong>가 함께 놓여 있어요. 펜을 직접 써볼 수 있는 시필 공간도 있어 내 손에 맞는 필기구를 고르기 좋아요.</p><p><strong>♿ 접근성 정보</strong></p><ul><li>경사로: 평소에는 설치돼 있지 않고, <strong>요청하면 매장 입구에 설치해주세요. </strong></li><li>보유 경사로: <strong>입구 1단 고무 경사로</strong>와 <strong>2단 접이식 경사로</strong>가 있어요.</li><li><strong>매장 내부:</strong> <strong>턱이 없어서</strong> 휠체어로 편하게 둘러볼 수 있어요.</li><li>서촌 골목 안쪽에 있고 <strong>주차 공간은 없어요.</strong> 경복궁역 2번 출구에서 약 600m 떨어져 있어요.</li></ul><p><strong>📍 위치</strong> 서울 종로구 자하문로7길 68-4 1층 (<br>• <strong>전화:</strong> 0507-1348-4451)</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>운영시간은 <strong>수~일 13:00~19:00</strong>, <strong>월·화요일은 정기 휴무</strong>예요.</li><li>입구 문턱과 매장 안 통로 폭은 아직 계뿌클에 등록되지 않았어요. 다녀오신다면 앱에 정보를 남겨주세요!</li></ul></blockquote></div></aside><hr><aside class="callout" style="background:#f9f8f7;"><span class="emoji">4️⃣</span><div><h4 id="431c9499b0608059991ffacdfb020a26">땡스북스 - 서울 합정</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-4.jpg" alt="땡스북스 외관 " loading="lazy"><figcaption>땡스북스 외관 </figcaption></figure><p><strong>합정 골목에서 만나는 다정한 동네서점 📖</strong></p><p>책을 고르는 즐거움을 알려주는 합정의 대표 동네서점이에요. 큐레이션이 돋보이는 책들 사이에서 새해를 함께할 책 한 권과 작은 선물을 고르기 좋아요.</p><p><strong>♿ 접근성 정보</strong></p><ul><li><strong>출입구:</strong> 1층 매장이고 문 앞에 <strong>경사로</strong>가 있어요.</li><li><strong>주의할 점:</strong> 경사로에 닿기 전 <strong>엄지 한 마디~손가락 길이 정도의 단차</strong>가 있어요. 동행인의 도움이 필요할 수 있어요.</li></ul><p><strong>📍 위치</strong> 서울 마포구 양화로6길 57-6</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>운영시간과 휴무일은 방문 전 매장 공지를 확인해주세요.</li></ul></blockquote></div></aside><hr><aside class="callout" style="background:#f9f8f7;"><span class="emoji">5️⃣</span><div><h4 id="431c9499b060805bb1f7e5a1a1329677">동양서림 - 서울 혜화</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-5.jpg" alt="동양서림" loading="lazy"><figcaption>동양서림</figcaption></figure><p><strong>1953년부터 혜화동을 지켜온 오래된 서점 🏛️</strong></p><p>혜화동로터리에서 70년 넘게 자리를 지켜온 서점이에요. 2층에는 시인 유희경이 운영하는 시집 전문 서점 <strong>위트 앤 시니컬</strong>이 있어요. 새해 읽을 책을 고르기 좋아 추천드립니다.</p><p><strong>♿ 접근성 정보</strong></p><ul><li><strong>층:</strong> <strong>1층 매장</strong>이고, 계단이 없어요. (여닫이 문)</li><li><strong>2층 위트 앤 시니컬:</strong> 매장 안 <strong>나선형 계단</strong>으로만 올라갈 수 있어요.</li></ul><p><strong>📍 위치</strong> 서울 종로구 창경궁로 271-1</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>입구 상황은 방문 전 매장에 한 번 더 확인해주세요.</li></ul></blockquote></div></aside><hr><aside class="callout" style="background:#f9f8f7;"><span class="emoji">6️⃣</span><div><h4 id="431c9499b0608019be25d1386e81e1ad">유어마인드 - 서울 연희동</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-6.png" style="max-width:min(576px,100%);margin-left:auto;margin-right:auto;" alt="유어마인드" loading="lazy"><figcaption>유어마인드</figcaption></figure><p><strong>국내 첫 독립출판물 서점, 연희동에서 만나요 🌳</strong></p><p>2009년부터 독립출판물과 아트북을 소개해온 서점이에요. 2026년 2월 예전 공간을 정리하고, <strong>4월에 연희로 경교빌딩 3층</strong>에서 다시 문을 열었어요. 독립출판물과 함께 굿즈·음반도 만나볼 수 있어요.</p><p><strong>♿ 접근성 정보</strong></p><ul><li>경교빌딩 <strong>3층(302호)</strong>이에요.</li><li><strong>건물에 엘리베이터</strong>가 있고 매장 내부에<strong> 턱이 없어</strong>, 휠체어를 이용해 책을 둘러볼 수 있어요.</li></ul><p><strong>📍 위치</strong> 서울 서대문구 연희로 122 경교빌딩 302호</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>운영시간은 <strong>13:00~20:00</strong>, <strong>매주 화요일 정기 휴무</strong>예요.</li><li><strong>주차 공간이 없어</strong> 가까운 공영주차장을 이용해야 해요.</li></ul></blockquote></div></aside><hr><aside class="callout" style="background:#f9f8f7;"><span class="emoji">7️⃣</span><div><h4 id="431c9499b0608002a7d1d1797b588c71">책방 꼬마 - 서울 홍제동</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-7.png" style="max-width:min(2188px,100%);margin-left:auto;margin-right:auto;" alt="책방꼬마와 레고로 만든 경사로" loading="lazy"><figcaption>책방꼬마와 레고로 만든 경사로</figcaption></figure><p><strong>모든 어린이를 환영하는 유니버설 그림책방 🧸</strong></p><p>그림책 작가와 아동권리 활동가가 2026년 6월에 문을 연 그림책방이에요. 처음부터 <strong>누구나 드나들 수 있는 책방</strong>을 목표로 설계했어요. 아이에게 줄 새해 선물을 고르기 좋아 추천드립니다. </p><p><strong>♿ 접근성 정보</strong></p><ul><li><strong>출입구:</strong> 입구 <strong>문턱을 없앴고</strong>, <strong>레고 브릭 경사로</strong>가 있어요.</li><li><strong>내부:</strong> <strong>낮은 책장</strong>과 바닥 독서 공간이 있어요.</li><li><strong>정보 접근:</strong> 점자 리플렛, 촉각 안내지도, QR 오디오 안내, 디지털 AAC를 갖췄어요.</li></ul><p><strong>📍 위치</strong> 서울 서대문구 세무서7길 8 1층</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>운영시간은 <strong>화~토 11:00~19:00</strong>, <strong>일·월요일은 휴무</strong>예요.</li></ul></blockquote></div></aside><hr><h3 id="431c9499b06080ff9cdee864f22b7271"><span style="background:#f9f3dc;">4. 여행길에 들르기 좋은 지역 서점 🚞</span></h3><aside class="callout" style="background:#f9f8f7;"><span class="emoji">8️⃣</span><div><h4 id="431c9499b0608016adb1c1adb77bfc1f">고래책방 - 강원 강릉</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-8.jpg" alt="고래책방(강릉)" loading="lazy"><figcaption>고래책방(강릉)</figcaption></figure><p><strong>강릉 여행 중 들르기 좋은 건물 전체가 책방! 🐋</strong></p><p>지하 1층부터 4층까지 건물 전체를 쓰는 서점이에요. 층마다 그림책·에세이·문학, 인문교양, 강릉 관련 책으로 큐레이션이 달라요. <strong>베이커리와 카페도 함께 있어 천천히 머물기 좋아요.</strong></p><p><strong>♿ 접근성 정보</strong></p><ul><li><strong>출입구:</strong> 건물 입구에 <strong>계단이 없고 경사로</strong>가 있어요. 출입문은 <strong>미닫이문</strong>이에요.</li><li><strong>내부 이동:</strong> <strong>엘리베이터</strong>가 있어 1·2층 매장까지 이동할 수 있어요.</li><li><strong>주차:</strong> <strong>무료 주차</strong>가 가능해요.</li></ul><p><strong>📍 위치</strong> 강원 강릉시 율곡로 2848</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>층마다 운영 공간이 달라요. 이용할 층은 방문 전 확인해주세요.</li></ul></blockquote></div></aside><hr><aside class="callout" style="background:#f9f8f7;"><span class="emoji">9️⃣</span><div><h4 id="431c9499b06080cdae2fe13f46cb7f13">책과생활 - 광주 동구</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-9.png" style="max-width:min(2792px,100%);margin-left:auto;margin-right:auto;" alt="책과 생활" loading="lazy"><figcaption>책과 생활</figcaption></figure><p><strong>책과 빵, 문구까지 한 번에 즐기는 인문예술 서점 🥐</strong></p><p>국립아시아문화전당 근처에 있는 인문·예술 서점이에요. 비건 베이커리 카페를 함께 운영하고, 엽서와 마스킹테이프, 북커버, 책갈피 같은 문구류도 다양해요.</p><p><strong>♿ 접근성 정보</strong></p><ul><li>입구에 큰 계단 1칸과 경사로가 있어요. (동행인 도움이 필요)</li><li>매장 층수는 찾는 자료마다 달라 <strong>방문 전 출입구와 층을 확인</strong>해주세요.</li><li><strong>주차:</strong> 국립아시아문화전당(ACC) 부설주차장을 이용할 수 있어요.</li></ul><p><strong>📍 위치</strong> 광주 동구 제봉로 100-1</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>다녀오신다면 계뿌클 앱에 정보를 남겨주세요. 다음 방문자에게 큰 도움이 돼요!</li></ul></blockquote></div></aside><hr><aside class="callout" style="background:#f9f8f7;"><span class="emoji">🔟</span><div><h4 id="431c9499b06080d38eb5fd0fbaccba4f"><strong>목장카페 밭디 &amp; </strong>밭디마켓 - 제주 서귀포</h4><figure><img src="/articles/diary-stationery-bookstores-wheelchair/assets/img-10.png" style="max-width:min(589px,100%);margin-left:auto;margin-right:auto;" alt="밭디마켓(제주)" loading="lazy"><figcaption>밭디마켓(제주)</figcaption></figure><p><strong>제주 여행 기념품은 조랑말 굿즈로! 🐴</strong></p><p>서귀포 목장카페 밭디 안에 있는 소품샵이에요. 목장의 조랑말 친구들을 그린 굿즈가 가득해, 제주 여행 기념품이나 새해 선물을 고르기 좋아요.</p><p><strong>♿ 접근성 정보</strong></p><ul><li><strong>출입구:</strong> <strong>출입구 휠체어 이용 가능해요.</strong></li><li><strong>흙 길</strong>과 <strong>징검다리 돌</strong>이 있어 휠체어 이동에 주의하세요.</li><li><strong>주차:</strong> <strong>장애인 주차구역</strong>이 있어요.</li></ul><p><strong>📍 위치</strong> 제주 서귀포시 표선면 번영로 2486</p><blockquote><span style="background:#e5f2fc;"><strong>방문 전 체크 💬</strong></span><ul><li>운영시간은 <strong>09:00~18:00</strong>(라스트오더 17:30), <strong>매주 수요일 정기 휴무</strong>예요.</li></ul></blockquote></div></aside><hr><aside class="callout" style="background:#f9f3dc;"><span class="emoji">💛</span><div><strong>다음 추천 장소도 받아보고 싶다면?</strong><p>카카오톡 친구를 추가해두고 <strong>휠체어 사용자에게 필요한 장소·경험 추천 정보</strong>를 놓치지 마세요!</p><p><a href="https://link.staircrusher.club/scc_content_kakao?ad_creative=cta-kakao&amp;ad_group=diary-stationery-bookstores-wheelchair&amp;campaign=list-content&amp;term=%EB%AC%B8%EA%B5%AC%EC%A0%90" target="_blank" rel="noopener noreferrer">➡️ 카카오톡 친구추가하기</a></p></div></aside><hr><h3 id="431c9499b06080c2be22c56929ca4a0e">5. 함께 보면 좋을 아티클</h3><a class="bookmark" href="/articles/yeonhui-wheelchair-accessible-restaurants-cafes" rel="noopener"><span class="bm-thumb"><img src="/articles/yeonhui-wheelchair-accessible-restaurants-cafes/assets/img-0.png" alt="" loading="lazy"></span><span class="bm-body"><span class="bm-title">[휠체어로 가는 연희동] 문턱 낮은 맛집·카페 16곳 with 연희레이</span><span class="bm-desc">휠체어로 갈 수 있는 연희동 맛집·카페 16곳. 연희동 10년 차 로컬 크리에이터 연희레이가 추천한 베이글링하우스·잇웰 연희·이너커피·우동카덴·작은스페인 등을 입구 턱·경사로·출입문 등 접근성 정보와 함께 소개해요.</span><span class="bm-url">https://web.staircrusher.club/articles/yeonhui-wheelchair-accessible-restaurants-cafes</span></span></a><a class="bookmark" href="/articles/jeju-wheelchair-accessible-cafes" rel="noopener"><span class="bm-thumb"><img src="/articles/jeju-wheelchair-accessible-cafes/assets/img-0.png" alt="" loading="lazy"></span><span class="bm-body"><span class="bm-title">제주도 카페 20곳 - 휠체어 접근성 한눈에 보기</span><span class="bm-desc">제주도에서 휠체어로 들어갈 수 있는 카페 20곳을 접근 레벨 0~2로 정리했습니다. 오설록 티뮤지엄, 원앤온리, 우유부단처럼 문턱 없이 입장할 수 있는 곳부터 별점·리뷰 수까지 미리 확인하고 제주 여행을 계획하세요.</span><span class="bm-url">https://web.staircrusher.club/articles/jeju-wheelchair-accessible-cafes</span></span></a><hr><aside class="callout" style="background:#f9f8f7;"><span class="emoji">🌏</span><div><strong>후원으로 넓히는 경험</strong><blockquote><strong>&quot;거기 갈 수 있을까?&quot;</strong><p>휠체어 사용자의 외출은 이 질문에서 시작되곤 합니다. 계단뿌셔클럽은 그 질문에 <strong>답을 찾다 지치지 않도록</strong>, 접근성 정보를 모으고 누구나 쉽게 찾을 수 있게 만듭니다. 이 콘텐츠들은 더 좋은 정보가 쌓이고 널리 퍼지기를 바라는 분들의 <strong>후원으로 만들어집니다</strong>.</p><p><a href="https://staircrusher.club/donation" target="_blank" rel="noopener noreferrer">🙌 이 일에 후원자로 함께하기</a></p></blockquote></div></aside><hr><p><em>계단뿌셔클럽의 고유 콘텐츠 템플릿입니다. 무단복제 및 사용을 금합니다.</em><br><em>ⓒ 2026 계단뿌셔클럽 All Rights Reserved.</em></p><p><a href="https://link.staircrusher.club/alone_app" target="_blank" rel="noopener noreferrer">앱 다운로드 받기</a></p>
+</article>
+</div>
+<footer class="site-footer"><div class="lwrap">
+<div class="f-top">
+  <div class="f-brand">
+    <p class="f-tagline">이동약자와 그 친구들의 막힘없는 이동</p>
+    <img class="f-logo" src="/articles/assets/scc-wordmark-white.svg" alt="계단뿌셔클럽" width="208" height="35">
+  </div>
+  <div class="f-pills">
+    <a href="https://link.staircrusher.club/articles_footer_app" target="_blank" rel="noopener noreferrer"><img src="/articles/assets/ic-download.svg" alt="" width="20" height="20">앱 다운로드</a>
+    <a href="https://link.staircrusher.club/articles_footer_kakao" target="_blank" rel="noopener noreferrer"><img src="/articles/assets/ic-kakao.svg" alt="" width="20" height="20">카카오톡</a>
+    <a href="https://link.staircrusher.club/articles_footer_letter" target="_blank" rel="noopener noreferrer"><img src="/articles/assets/ic-mail.svg" alt="" width="20" height="20">뿌클레터</a>
+  </div>
+</div>
+<div class="f-bottom">
+  <div class="f-legalgroup">
+  <div class="f-legal">
+    <p class="f-copy">Copyright ⓒ 계단뿌셔클럽. All Rights Reserved</p>
+    <p class="f-biz">사업자등록번호 623-82-00565 &nbsp;|&nbsp; 대표 : 박수빈, 이대호 &nbsp;|&nbsp; 서울특별시 강남구 역삼로 172 마루360 5층</p>
+  </div>
+  <div class="f-links">
+    <a href="https://agnica.notion.site/07acba336959451fbdddcbd26e8d49b0" target="_blank" rel="noopener noreferrer">서비스 이용약관</a>
+    <a href="https://agnica.notion.site/?pvs=143" target="_blank" rel="noopener noreferrer">개인정보 처리방침</a>
+  </div>
+  </div>
+  <div class="f-partners">
+    <a class="p-acrc" href="https://www.acrc.go.kr/" target="_blank" rel="noopener noreferrer" aria-label="국민권익위원회"></a>
+    <a class="p-nts" href="https://www.nts.go.kr/nts/main.do" target="_blank" rel="noopener noreferrer" aria-label="국세청"></a>
+    <a class="p-seoul" href="https://www.seoul.go.kr/main/index.jsp" target="_blank" rel="noopener noreferrer" aria-label="서울특별시"></a>
+  </div>
+</div>
+</div></footer>
+<div class="cta-bar" data-testid="article-cta-bar" data-element-name="article_cta_bar" data-track-view><div class="cta-inner">
+<button type="button" class="cta-icon" id="cta-heart" data-element-name="article_upvote" aria-pressed="false" aria-label="도움이 돼요"><img id="cta-heart-off" src="/articles/assets/ic-heart.svg" alt="" width="24" height="24"><img id="cta-heart-on" src="/articles/assets/ic-heart-fill.svg" alt="" width="24" height="24" hidden></button>
+<button type="button" class="cta-icon" id="cta-share" data-element-name="article_share" aria-label="공유하기"><img src="/articles/assets/ic-share.svg" alt="" width="24" height="24"></button>
+<a class="cta-main cta-kakao" data-cta-variant="kakao" data-element-name="article_cta_kakao" href="https://link.staircrusher.club/articles_footer_kakao?campaign=articles-cta&amp;ad_group=diary-stationery-bookstores-wheelchair&amp;ad_creative=cta-kakao" target="_blank" rel="noopener noreferrer"><img src="/articles/assets/cta-kakao-logo.png" alt="" width="52" height="32">새로운 컨텐츠 알림받기</a>
+<a class="cta-main cta-browse" data-cta-variant="browse" data-element-name="article_cta_browse" href="https://link.staircrusher.club/articles_cta_home?campaign=articles-cta&amp;ad_group=diary-stationery-bookstores-wheelchair&amp;ad_creative=cta-browse" target="_blank" rel="noopener noreferrer">다른 콘텐츠 더 보기</a>
+</div><div class="cta-toast" id="cta-toast" role="status" aria-live="polite"></div></div>
+<script>
+(function(){
+  var heart=document.getElementById('cta-heart'), share=document.getElementById('cta-share');
+  var on=document.getElementById('cta-heart-on'), off=document.getElementById('cta-heart-off');
+  if(!heart||!share||!on||!off) return;
+  var toast=document.getElementById('cta-toast');
+  // 앱 웹뷰가 주입한 신원. **호출 시점마다** 읽는다 — 안드로이드에서
+  // injectedJavaScriptBeforeContentLoaded 가 head 스크립트보다 늦게 도착하는 사례가
+  // 실측돼 있어(web/index.tsx 주석), 진입 시 한 번만 읽으면 그 레이스에 걸린다.
+  function bridge(){try{return window.__SCC_APP_AUTH__||null;}catch(e){return null;}}
+  // 토큰과 API 서버는 같은 출처여야 한다. sandbox 앱 토큰으로 prod API 를 때리면 401 →
+  // 조용한 익명 폴백이라, 고쳐도 안 고쳐진 것처럼 보여서 검증 자체가 불가능해진다.
+  function apiBase(){
+    var b=bridge(); if(b&&b.baseUrl) return b.baseUrl;
+    try{var v=localStorage.getItem('sccApiBase'); if(v) return v;}catch(e){}
+    return 'https://api.staircrusher.club';
+  }
+  var SLUG="diary-stationery-bookstores-wheelchair";
+  // canonical 을 slug 로 조립한다 — ?from=kakao 나 로컬 서버 주소에 영향받지 않아야 한다.
+  var PAGE_URL='https://web.staircrusher.club/articles/'+SLUG;
+  // 공유는 canonical + campaign 파라미터로 내보낸다(GA 유입 집계용). 에어브릿지 트래킹링크를
+  // 쓰지 않는 이유: 링크가 자기 OG 를 직접 서빙해서(302 아님, 실측) 카톡 미리보기가 아티클
+  // 원본이 아니라 링크에 복제해둔 값이 된다 — 제목·썸네일이 바뀌면 그대로 stale 해진다.
+  // PAGE_URL 은 좋아요 target 조회용이라 파라미터가 붙으면 안 되므로 별도 상수로 둔다.
+  var SHARE_URL="https://web.staircrusher.club/articles/diary-stationery-bookstores-wheelchair?campaign=articles-share&ad_group=diary-stationery-bookstores-wheelchair&ad_creative=cta-share";
+  // touched: 사용자가 하트를 한 번이라도 눌렀는지. 늦게 온 상태 조회 응답이 낙관적 토글을
+  // 덮어쓰는 걸 막는다(주입이 늦으면 상태 조회가 두 번 나갈 수 있다).
+  var upvoted=false, busy=false, spaTokenBad=false, touched=false;
+  function log(name,params){if(typeof gtag==='function'){gtag('event',name,params);}}
+  function showToast(msg){
+    if(!toast) return;
+    toast.textContent=msg; toast.className='cta-toast on';
+    setTimeout(function(){toast.className='cta-toast';},1800);
+  }
+  function paint(){
+    on.hidden=!upvoted; off.hidden=upvoted;
+    heart.setAttribute('aria-pressed',upvoted?'true':'false');
+  }
+  // 로그인 세션 토큰(앱 주입 → SPA localStorage 순). 있으면 좋아요를 그 사람 것으로 기록한다.
+  // localStorage 는 **읽기만 한다.**
+  // 키 포맷이 두 가지다: webpack 이 react-native-mmkv 를 web/mocks 로 alias 하고 있어서 현재는
+  // 'mmkv.default.scc-token'(dot) 이지만, alias 를 떼면 실제 패키지의 'mmkv.default\scc-token'
+  // (backslash, KEY_WILDCARD) 이 된다. 둘 다 읽어서 alias 변경에 안 깨지게 한다.
+  // (못 읽으면 익명으로 폴백하므로 실패 방향은 안전하다 — 세션이 깨지는 게 아니라 집계 주체만 바뀐다)
+  function readSpaToken(){
+    if(spaTokenBad) return null;
+    // 앱 웹뷰라면 주입값이 **유일한 진실**이다 — 토큰 없음(로그아웃)까지 포함해서.
+    // 여기서 localStorage 로 폴백하면 안 된다: 웹뷰 저장소는 세션 간 살아남아 이전 로그인의
+    // scc-token 이 남아 있고, 그러면 앱은 로그아웃/다른 계정인데 좋아요만 옛 계정으로 간다
+    // (BbucleRoadScreen 이 appLoggedOut 으로 막는 것과 같은 split-brain).
+    var b=bridge(); if(b) return b.token||null;
+    var keys=['mmkv.default.scc-token','mmkv.default\\scc-token'];
+    for(var i=0;i<keys.length;i++){
+      try{var v=localStorage.getItem(keys[i]);
+        if(v){var t=JSON.parse(v); if(t) return t;}}catch(e){}
+    }
+    return null;
+  }
+  // 익명 정체성. **호출마다 새로 만들면 안 된다** — give 와 cancel 이 다른 유저로 기록돼
+  // 취소가 no-op 이 된다(실측 버그). 캐시된 게 있으면 그걸 쓴다.
+  function anonToken(cb){
+    var t=null;
+    try{t=localStorage.getItem('anonymousAccessToken');}catch(e){}
+    if(t){cb(t);return;}
+    mintToken(cb);
+  }
+  function mintToken(cb){
+    fetch(apiBase()+'/createAnonymousUser',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){
+        var t=d&&d.authTokens&&d.authTokens.accessToken;
+        if(t){try{
+          localStorage.setItem('anonymousAccessToken',t);
+          localStorage.setItem('anonymousTokenExpiry',String(Date.now()+315360000000));
+        }catch(e){}}
+        cb(t||null);
+      }).catch(function(){cb(null);});
+  }
+  function post(path,body,token){
+    return fetch(apiBase()+path,{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify(body)});
+  }
+  // 401 처리는 어느 토큰이 실패했는지에 따라 갈린다.
+  //  - SPA 토큰 만료 → SPA 키는 절대 건드리지 않고 익명 정체성으로 폴백한다.
+  //  - 캐시된 익명 토큰 만료 → 그때만 그 키를 비우고 1회 재발급한다.
+  function send(path,body,cb){
+    var spa=readSpaToken();
+    if(!spa){viaAnon(path,body,cb);return;}
+    post(path,body,spa).then(function(r){
+      if(r.status!==401){cb(r);return;}
+      spaTokenBad=true;   // 남은 호출에서 매번 401 을 한 번 더 맞지 않도록
+      viaAnon(path,body,cb);
+    }).catch(function(){cb(null);});
+  }
+  function viaAnon(path,body,cb){
+    anonToken(function(t){
+      if(!t){cb(null);return;}
+      post(path,body,t).then(function(r){
+        if(r.status!==401){cb(r);return;}
+        try{localStorage.removeItem('anonymousAccessToken');
+          localStorage.removeItem('anonymousTokenExpiry');}catch(e){}
+        mintToken(function(t2){
+          if(!t2){cb(null);return;}
+          post(path,body,t2).then(cb).catch(function(){cb(null);});
+        });
+      }).catch(function(){cb(null);});
+    });
+  }
+  function refreshState(){
+    if(touched) return;
+    send('/getSccContentDetails',{url:PAGE_URL},function(r){
+      if(!r||!r.ok||touched) return;
+      r.json().then(function(d){
+        if(touched) return;
+        if(d&&d.upvoteSummary){upvoted=!!d.upvoteSummary.isUpvoted;paint();}
+      }).catch(function(){});
+    });
+  }
+  refreshState();
+  // 주입이 늦게 도착했거나(안드로이드) 웹뷰 안에서 로그인이 끝나면 앱이 재주입한다.
+  // 그때 신원이 바뀌므로 하트 상태를 다시 읽는다 — 안 그러면 익명 기준 상태로 굳는다.
+  window.addEventListener('scc-app-auth-ready',function(){
+    spaTokenBad=false;   // 새 토큰이 왔으니 직전 401 판정은 버린다
+    refreshState();
+  });
+  heart.addEventListener('click',function(){
+    // 서버에 (type,id,user) unique 제약이 없어서 연타하면 중복 row 가 생기고 취소로 안 지워진다.
+    if(busy) return;
+    busy=true; touched=true;
+    var next=!upvoted;
+    upvoted=next; paint();
+    log('article_upvote',{slug:SLUG,upvoted:next});
+    send(next?'/giveUpvote':'/cancelUpvote',{targetType:'ARTICLE',id:SLUG},function(r){
+      busy=false;
+      if(!r||!r.ok){upvoted=!next;paint();}  // 실패하면 낙관적 토글을 되돌린다
+    });
+  });
+  share.addEventListener('click',function(){
+    log('article_share',{slug:SLUG});
+    if(navigator.share){navigator.share({title:document.title,url:SHARE_URL}).catch(function(){});return;}
+    // 안드로이드 WebView 등 Web Share 미지원 → 링크 복사로 폴백
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(SHARE_URL)
+        .then(function(){showToast('링크를 복사했어요');})
+        .catch(function(){showToast('링크 복사에 실패했어요');});
+    }else{showToast('링크 복사를 지원하지 않는 브라우저예요');}
+  });
+  [].slice.call(document.querySelectorAll('.cta-main')).forEach(function(a){
+    a.addEventListener('click',function(){
+      log('article_cta_click',{slug:SLUG,variant:a.getAttribute('data-cta-variant')});
+    });
+  });
+})();
+</script>
+</body>
+</html>
