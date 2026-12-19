@@ -39,6 +39,8 @@ export default function BottomButtons() {
         routes: [{name: 'Login'}],
       });
     } catch (error: any) {
+      // 시트(모달)가 떠 있으면 토스트가 그 아래에 깔려 안 보인다 — 먼저 닫는다.
+      setIsConfirmVisible(false);
       const message = getWithdrawErrorMessage(error);
       if (message) {
         ToastUtils.show(message);
