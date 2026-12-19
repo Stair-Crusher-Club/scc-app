@@ -479,14 +479,21 @@ async function stampPublishedAt(rowId, iso) {
 
 // ---------- 외부 링크 OG 메타 (bookmark 카드용) ----------
 const OG_CACHE = new Map();
+// 인스타그램 등은 og:title 을 숫자 엔티티(&#xc6b0;·&#064;)로 내려준다 — 안 풀면 esc() 가 &amp;#x… 로
+// 한 번 더 감싸 카드에 엔티티가 그대로 찍힌다. 자모 분해형(&#x1112;&#x116a;…)도 와서 NFC 로 합친다.
+const fromCp = (n, raw) =>
+  n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : raw;
 const unent = s =>
   String(s || '')
+    .replace(/&#x([0-9a-f]+);/gi, (raw, h) => fromCp(parseInt(h, 16), raw))
+    .replace(/&#(\d+);/g, (raw, d) => fromCp(parseInt(d, 10), raw))
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;|&apos;/g, "'")
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
+    .normalize('NFC')
     .trim();
 async function fetchOg(url) {
   if (OG_CACHE.has(url)) return OG_CACHE.get(url);
