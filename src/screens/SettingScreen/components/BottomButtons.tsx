@@ -8,11 +8,14 @@ import {font} from '@/constant/font';
 import useAppComponents from '@/hooks/useAppComponents';
 import WithdrawConfirmBottomSheet from '@/modals/WithdrawConfirmBottomSheet/WithdrawConfirmBottomSheet';
 import useNavigation from '@/navigation/useNavigation';
+import {getWithdrawErrorMessage} from '@/screens/SettingScreen/withdrawErrorMessage';
+import {useCheckAuth} from '@/utils/checkAuth';
 import ToastUtils from '@/utils/ToastUtils';
 
 export default function BottomButtons() {
   const {api} = useAppComponents();
   const navigation = useNavigation();
+  const checkAuth = useCheckAuth();
   const setAccessToken = useSetAtom(accessTokenAtom);
   const [isConfirmVisible, setIsConfirmVisible] = useState(false);
 
@@ -36,7 +39,12 @@ export default function BottomButtons() {
         routes: [{name: 'Login'}],
       });
     } catch (error: any) {
-      ToastUtils.showOnApiError(error);
+      const message = getWithdrawErrorMessage(error);
+      if (message) {
+        ToastUtils.show(message);
+      } else {
+        ToastUtils.showOnApiError(error);
+      }
     }
   }
 
@@ -56,7 +64,7 @@ export default function BottomButtons() {
         textColor="gray50"
         buttonColor="white"
         fontFamily={font.pretendardMedium}
-        onPress={() => setIsConfirmVisible(true)}
+        onPress={() => checkAuth(() => setIsConfirmVisible(true))}
         elementName="setting_withdraw"
       />
       <WithdrawConfirmBottomSheet
