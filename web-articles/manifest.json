@@ -914,5 +914,22 @@
     "ctaUrl": "https://link.staircrusher.club/7o6ck7?placeListId=PL_t0TMRbPt",
     "ctaLabel": "소개된 곳 모아보기",
     "thumbnail": "/articles/diary-stationery-bookstores-wheelchair/assets/thumb-0.webp"
+  },
+  "43dc9499-b060-815b-b739-d257141dc3fc": {
+    "slug": "seoul-cgv-wheelchair-seat-position",
+    "title": "🎬 서울 CGV 26곳 휠체어석 총정리 — 맨 앞줄일까, 맨 뒷줄일까?",
+    "summary": "서울 CGV 26곳, 상영관 195개의 휠체어석 위치를 계단뿌셔클럽 에디터 25명이 직접 확인했습니다. 휠체어석의 60.5%는 맨 앞줄, 25.6%는 맨 뒷줄. 방학·등촌·신촌아트레온은 모두 맨 뒷줄이고, 영화관별 입구·상영관 층 장애인 화장실 정보도 정리했습니다.",
+    "image": "/articles/seoul-cgv-wheelchair-seat-position/assets/img-0.jpg",
+    "createdTime": "2026-12-21T12:08:00.000Z",
+    "publishedAt": "2026-12-22T03:54:00.000Z",
+    "editedTime": "2026-12-22T03:55:00.000Z",
+    "contentPageId": "43dc9499-b060-815b-b739-d257141dc3fc",
+    "featured": null,
+    "categories": [
+      "문화공간"
+    ],
+    "ctaUrl": "https://link.staircrusher.club/cgv_save",
+    "ctaLabel": "서울 CGV 24곳 지도로 보기",
+    "thumbnail": "/articles/seoul-cgv-wheelchair-seat-position/assets/thumb-0.webp"
   }
 }
